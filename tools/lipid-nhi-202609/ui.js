@@ -1,6 +1,6 @@
 // 點選 UI：讀表單 → engine.evaluate() → 顯示。病人資料只在頁面記憶體，不寫 localStorage／cookie、不送出。
 import { TOOLS } from '../../tools.js';
-import { renderHeader, renderFooter } from '../../common/layout.js';
+import { renderHeader, renderFooter, versionText } from '../../common/layout.js';
 import { renderPendingNotice } from '../../common/pending.js';
 import { evaluate, round2 } from './engine.js';
 import { linkRefs, installRefPopup } from './ref_links.js';
@@ -14,7 +14,7 @@ import { importBasis, importContext, RECENT_LIPID_NOTE, sourceLabel } from './nh
 const tool = TOOLS.find((t) => t.id === 'lipid-nhi-202609');
 document.getElementById('tool-name').textContent = tool.name;
 renderHeader('../../');
-renderFooter({ regulation: tool.regulation, officialUrl: tool.officialUrl, lastUpdate: tool.lastUpdate });
+renderFooter({ regulation: tool.regulation, officialUrl: tool.officialUrl, lastUpdate: tool.lastUpdate, version: versionText(tool) });
 renderPendingNotice(tool);
 
 const form = document.getElementById('f');

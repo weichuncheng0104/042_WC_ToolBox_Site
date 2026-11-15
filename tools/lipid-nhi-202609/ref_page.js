@@ -1,6 +1,6 @@
 // 專用參考頁（S30）：表一／表二＝規定表＋適用藥物清單；si＝statin 強度表；l2／l3＝2.6.2／2.6.3 清單品項、art＝2.6 全文（S36）。不讀病人資料、不載入外部資源。
 import { TOOLS } from '../../tools.js';
-import { renderHeader, renderFooter } from '../../common/layout.js';
+import { renderHeader, renderFooter, versionText } from '../../common/layout.js';
 import { renderPendingNotice } from '../../common/pending.js';
 import { DRUG_LIST } from './drug_list.js';
 import { matches, sections, sourceLine } from './drug_list_view.js';
@@ -13,7 +13,7 @@ import { REFS, installRefPopup } from './ref_links.js';
 
 const tool = TOOLS.find((t) => t.id === 'lipid-nhi-202609');
 renderHeader('../../');
-renderFooter({ regulation: tool.regulation, officialUrl: tool.officialUrl, lastUpdate: tool.lastUpdate });
+renderFooter({ regulation: tool.regulation, officialUrl: tool.officialUrl, lastUpdate: tool.lastUpdate, version: versionText(tool) });
 renderPendingNotice(tool);
 
 const main = document.querySelector('main');

@@ -6,6 +6,7 @@
 // no：卡片編號（首頁以數字徽章顯示）。固定不變，不隨排序或增刪改變；新工具取下一個號碼，編號永不重用。
 // lastUpdate：站內工具最後一次上線更新日（YYYY-MM-DD，本機日期）；首頁卡片與工具各頁 footer 顯示「last_update：…」。
 //   每次更新上線前改成當天；sync_site.js 會擋「工具檔案有變更但 lastUpdate 不是當天」（docs/update_runbook.md）。
+// version：流水版號（整數），每次上線（lastUpdate 改動）+1；頁尾顯示「版本：v<version> <lastUpdate>」、首頁卡片顯示「版本 v<version>・last_update：…」；sync 擋「lastUpdate 改了 version 沒加」。
 // pending：已公告、尚未生效（或已生效但新版尚未上線）的法規修訂，每筆一個物件（待生效提示與 script/preflight.js 的單一來源）：
 //   docNo 公告字號、issued 發文日、effective 生效日（YYYY-MM-DD）、url 公告網址、replaces 新版上線前工具所依版本、
 //   summary 影響範圍摘要、branch 預備新版的分支、status：'prepared'（新版在分支備妥、未上線）／'deployed'（已合併上線）。
@@ -22,7 +23,8 @@ export const TOOLS = [
     regulation: '健保藥品給付規定 2.6.1–2.6.4，115/9/1 生效（依 115/10/22 版完整給付規定）',
     officialUrl: OFFICIAL_URL,
     status: '上線', // 首頁不渲染狀態標籤
-    lastUpdate: '2026-11-12',
+    lastUpdate: '2026-11-16',
+    version: 8, // 流水版號：每次上線 +1（owner 2026-11-16；起算＝先前 7 個 lastUpdate：10-31、11-02、11-04、11-05、11-06、11-08、11-12）
     pages: ['drugs.html', 'drug_list.html', 'table1.html', 'table2.html', 'statin_intensity.html', 'list_262.html', 'list_263.html', 'articles.html'], // 工具資料夾內的其他頁（查可用藥物、完整藥物清單、表一／表二／強度專用頁、2.6.2／2.6.3 清單品項頁、2.6 全文頁）
     pending: [
       {
@@ -67,6 +69,7 @@ export const TOOLS = [
     regulation: 'USMSTF 2020（Gupta S, et al. Am J Gastroenterol 2020;115:415-434）定義；不輸出追蹤間隔',
     officialUrl: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7393611/',
     status: '上線',
-    lastUpdate: '2026-11-13',
+    lastUpdate: '2026-11-16',
+    version: 6, // 流水版號：每次上線 +1（owner 2026-11-16；起算＝先前 5 個 lastUpdate）；與 api RULES_VERSION 一致（測試擋）
   },
 ];

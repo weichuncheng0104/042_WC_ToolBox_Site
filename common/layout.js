@@ -20,7 +20,11 @@ export function renderHeader(root, { showHome = true } = {}) {
 }
 
 // privacyNote：取代免責聲明的隱私半句（只給經 owner 核准、會送伺服器計算的工具用；未傳則與全站相同）
-export function renderFooter({ regulation, officialUrl, lastUpdate, privacyNote } = {}) {
+// 網頁流水版號（owner 2026-11-16）：`v<version> <lastUpdate>`；沒登錄 version 的工具回 undefined（不顯示）
+export const versionText = (t) => (t.version ? `v${t.version} ${t.lastUpdate}` : undefined);
+
+// version：網頁版號（有傳才顯示）
+export function renderFooter({ regulation, officialUrl, lastUpdate, version, privacyNote } = {}) {
   const el = document.createElement('footer');
   el.className = 'site-footer';
   const p = (text) => {
@@ -30,6 +34,7 @@ export function renderFooter({ regulation, officialUrl, lastUpdate, privacyNote 
   };
   el.append(p('免責聲明：' + (privacyNote ? CLINICAL + privacyNote : DISCLAIMER)));
   if (regulation) el.append(p('法規版本：' + regulation));
+  if (version) el.append(p('版本：' + version));
   if (lastUpdate) el.append(p('last_update：' + lastUpdate));
   if (officialUrl) {
     const x = document.createElement('p');

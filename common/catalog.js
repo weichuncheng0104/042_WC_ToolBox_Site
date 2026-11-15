@@ -34,7 +34,7 @@ export function renderToolList(list, tools) {
     if (t.lastUpdate) {
       const lu = document.createElement('div');
       lu.className = 'last-update';
-      lu.textContent = `last_update：${t.lastUpdate}`;
+      lu.textContent = `${t.version ? `版本 v${t.version}・` : ''}last_update：${t.lastUpdate}`;
       a.append(lu);
     }
     list.append(a);
