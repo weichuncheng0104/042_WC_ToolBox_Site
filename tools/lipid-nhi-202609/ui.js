@@ -2,7 +2,7 @@
 import { TOOLS } from '../../tools.js';
 import { renderHeader, renderFooter, versionText } from '../../common/layout.js';
 import { renderPendingNotice } from '../../common/pending.js';
-import { evaluate, round2, decisiveItem } from './engine.js';
+import { evaluate, round2, addonReasons } from './engine.js';
 import { linkRefs, installRefPopup } from './ref_links.js';
 import { lookupDrug, infoOf, NOT_FOUND_TEXT, COVERAGE_NOTE } from './drug_lookup.js';
 import { chartSummary, localDate } from './summary.js';
@@ -174,8 +174,9 @@ function renderAddon(r) {
     p.append(badge(d.status), ' ', el('b', '', d.name));
     // 符合 → S33-HINT；其他結論 → 決定性原因（與摘要同一個 engine item；S33 Y1）
     const h = d.items.find((i) => i.ruleId === 'S33-HINT');
-    const why = h || (d.status === 'eligible' ? null : decisiveItem(d));
-    if (why) p.append('：', why.text, el('span', 'cite', `〔${why.ruleId}｜${why.cite}〕`));
+    // S4（owner「兩句都顯示」）：週數不足＋清單品項非「否」→ 6-8 週句、3 個月句依序
+    const whys = h ? [h] : d.status === 'eligible' ? [] : addonReasons(d);
+    whys.forEach((why, i) => p.append(i ? ' ' : '：', why.text, el('span', 'cite', `〔${why.ruleId}｜${why.cite}〕`)));
     const alt = d.items.find((i) => i.ruleId === 'S33-ALT');
     if (alt) p.append(' ', alt.text, el('span', 'cite', `〔${alt.ruleId}｜${alt.cite}〕`));
     b.append(p);

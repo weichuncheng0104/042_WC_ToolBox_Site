@@ -379,6 +379,11 @@ const CMB_LIST = 'AC59251100 Agitin 10/20、AC60402100 Sacure 10/20、BC28502100
 // 結論的決定性理由：最後一項，略過附註與提示（Q16、3 個月勾選提示、S33-HINT、S33-ALT）；摘要與加藥區共用（S33 Y1）
 const NOTE_IDS = ['Q16', 'MONO-3M-HINT', 'S33-HINT', 'S33-ALT'];
 export const decisiveItem = (d) => d.items.filter((i) => !NOTE_IDS.includes(i.ruleId)).at(-1);
+// S4（owner 2026-11-27「兩句都顯示」）：加藥模式專用；monoCore 週數不足且清單品項非「否」→ 6-8 週句＋3 個月句依序，其餘同 decisiveItem
+export function addonReasons(d) {
+  const [b, l] = d.items.filter((i) => !NOTE_IDS.includes(i.ruleId)).slice(-2);
+  return d.status === 'not_yet' && l && l.ruleId === `${b.ruleId}-LIST` ? [b, l] : [decisiveItem(d)];
+}
 
 // S33 Y2（owner 2026-11-27「2. A」）：加藥模式且適用表不確定 → 另以表二目標重跑第2款；兩表結論不同 → 有條件
 const ST_ZH = { eligible: '符合', not_yet: '尚不符合', not_eligible: '不符合', conditional: '視清單品項而定', undetermined: '無法判定' };

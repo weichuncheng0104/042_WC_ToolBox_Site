@@ -1,7 +1,7 @@
 // 病歷用純文字摘要：chartSummary(evaluate() 的結果, 'YYYY-MM-DD') → 純文字，每行一項。
 // 純函式：只讀引擎輸出的結構化結果，不抓 DOM、不含病人識別資料。台灣病歷慣例以英文縮寫為主。
 import { RECENT_LIPID_NOTE, firstC10Text, basisLine, manualLine, ldlLine, sourceLabel } from './nhi_import_rules.js';
-import { round2, decisiveItem } from './engine.js';
+import { round2, decisiveItem, addonReasons } from './engine.js';
 
 const HEADER = '[NHI lipid criteria 2.6 (eff. 2026/09/01)]';
 
@@ -145,11 +145,11 @@ const CMB_WHY = {
 };
 // S33 Y2：適用表不確定、兩表結論不同（engine S33-TABLES）
 const tablesWhy = (it) => `depends on product table, Q3: ${it.tables.map((t) => `${t.table} <${t.target} ${t.met ? 'at target' : 'not at target'} → ${ST[t.status]}`).join('; ')}`;
-function drugWhyLine(label, d, WHY) {
-  const it = decisiveItem(d);
-  const w = it.ruleId === 'S33-TABLES' ? tablesWhy(it) : WHY[it.ruleId];
+// addon：加藥模式（S4）週數不足＋清單品項非「否」時兩句依序（engine addonReasons）；標準模式一句
+function drugWhyLine(label, d, WHY, addon = false) {
+  const ws = (addon ? addonReasons(d) : [decisiveItem(d)]).map((it) => (it.ruleId === 'S33-TABLES' ? tablesWhy(it) : WHY[it.ruleId]));
   const alt = d.items.find((i) => i.ruleId === 'S33-ALT'); // S33 Y2：另一表目標無法判定
-  const why = [typeof w === 'string' ? w : w && w[d.status], alt && `${alt.table} target undetermined`].filter(Boolean).join('; ');
+  const why = [...ws.map((w) => (typeof w === 'string' ? w : w && w[d.status])), alt && `${alt.table} target undetermined`].filter(Boolean).join('; ');
   return `${label}: ${ST[d.status]}${why ? ` (${why})` : ''}`;
 }
 const ezeLine = (d) => drugWhyLine('Ezetimibe (2.6.2)', d, EZE_WHY);
@@ -221,7 +221,7 @@ export function chartSummary(r, date, basis = null) {
   const tx = txLine(x);
   if (tx) L.push(tx);
   const drug = (id) => r.drugs.find((d) => d.id === id);
-  if (r.addon) L.push(addonLine(r.addon), ...(r.addon.warn ? [hi3Line(r.addon)] : []), ezeLine(drug('ezetimibe')), drugWhyLine('Ezetimibe/statin combo (2.6.3)', drug('combo'), CMB_WHY));
+  if (r.addon) L.push(addonLine(r.addon), ...(r.addon.warn ? [hi3Line(r.addon)] : []), drugWhyLine('Ezetimibe (2.6.2)', drug('ezetimibe'), EZE_WHY, true), drugWhyLine('Ezetimibe/statin combo (2.6.3)', drug('combo'), CMB_WHY, true));
   else if (x.statin_mono_weeks !== null || x.ldl_current !== null || x.statin_intolerant || x.dx_hofh || x.dx_sitosterolemia) L.push(ezeLine(drug('ezetimibe')));
   const evo = drug('evolocumab'), ali = drug('alirocumab');
   const pcsk9Input = EVENT[x.major_cv_event] || x.hofh_genetic || x.statin_eze_combo_months !== null || x.high_or_max_statin_months !== null || x.eze_add_on_months !== null;
