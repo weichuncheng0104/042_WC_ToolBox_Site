@@ -28,6 +28,8 @@ details.sec summary { cursor: pointer; padding: .2rem 0; }
 .btn.primary { background: var(--accent); color: #fff; }
 #result { background: var(--card); border: 2px solid var(--accent); border-radius: 8px; padding: .6rem 1rem 1rem; }
 #result h2 { font-size: 1.2rem; margin: .3rem 0 .6rem; }
+.result-head { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.2rem; }
+.addon-switch { font-size: .95rem; cursor: pointer; }
 .rblock { border-top: 1px solid var(--line); padding: .4rem 0; }
 .rblock h3 { font-size: 1rem; margin: .3rem 0; color: var(--accent); }
 .rblock p { margin: .3rem 0; }

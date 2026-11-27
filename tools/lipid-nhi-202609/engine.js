@@ -376,11 +376,49 @@ function evalTable2(x) {
 const EZE_LIST = 'AC60610100 Ezetity、BC27311100 Ezzicad、BC28252100 Ezta 10、BC26552100 Ezetimibe Sandoz';
 const CMB_LIST = 'AC59251100 Agitin 10/20、AC60402100 Sacure 10/20、BC28502100 Ezta-SM 10+20、AC62052100 Zoliton 10/20、AC62053100 Zoliton 10/10、AC62140100 Zovastin 10/10、AC62139100 Zovastin 10/20、BC28181100 Cretrol 10/10、BC28182100 Cretrol 10/20、BC28884100 Livazebe HD';
 
+// 結論的決定性理由：最後一項，略過附註與提示（Q16、3 個月勾選提示、S33-HINT、S33-ALT）；摘要與加藥區共用（S33 Y1）
+const NOTE_IDS = ['Q16', 'MONO-3M-HINT', 'S33-HINT', 'S33-ALT'];
+export const decisiveItem = (d) => d.items.filter((i) => !NOTE_IDS.includes(i.ruleId)).at(-1);
+
+// S33 Y2（owner 2026-11-27「2. A」）：加藥模式且適用表不確定 → 另以表二目標重跑第2款；兩表結論不同 → 有條件
+const ST_ZH = { eligible: '符合', not_yet: '尚不符合', not_eligible: '不符合', conditional: '視清單品項而定', undetermined: '無法判定' };
+function monoPath(x, ctx, o) {
+  const p = monoCore(x, ctx, o);
+  const a = ctx.alt;
+  const w = x.statin_mono_weeks;
+  // 只在第2款實際用到目標值時（週數已足、採用表目標可判定、有目前 LDL-C）
+  if (!a || ctx.target === null || ctx.ldlMet === null || w === null || w < DECISIONS.Q11_minMonoWeeks) return p;
+  if (a.target === null) {
+    p.items.push(item('S33-ALT', `${a.tableName}目標無法判定，若為${a.tableName}品項請補資料。${a.tableName}列別：${a.reason}。`, a.cite, { table: a.tableName }));
+    return p;
+  }
+  if (a.met === ctx.ldlMet) return p;
+  const q = monoCore(x, { ...ctx, tableName: a.tableName, target: a.target, ldlMet: a.met, targetCite: a.cite }, o);
+  if (q.status === p.status) return p;
+  const met = (m) => (m ? '已' : '未');
+  const tables = [
+    { table: ctx.tableName, target: ctx.target, met: ctx.ldlMet, status: p.status },
+    { table: a.tableName, target: a.target, met: a.met, status: q.status },
+  ];
+  // 兩表理由都保留、各自標表（Codex r1）；兩邊相同的提示（如 MONO-3M-HINT）只留一次
+  const tag = (pre) => (i) => (i.ruleId === 'MONO-3M-HINT' ? i : { ...i, text: `${pre}${i.text}` });
+  const pTexts = new Set(p.items.map((i) => i.text));
+  const items = [...p.items.map(tag(`依${ctx.tableName}：`)), ...q.items.filter((i) => !pTexts.has(i.text)).map(tag(`若為${a.tableName}品項：`))];
+  items.push(item('S33-TABLES', `適用表不確定：依${ctx.tableName}（<${ctx.target}）${met(ctx.ldlMet)}達標→${ST_ZH[p.status]}；若為${a.tableName}品項（<${a.target}）則${met(a.met)}達標→${ST_ZH[q.status]}。請確認處方品項（Q3、Q10）。`,
+    `${o.cite}；F p.33 2.6.1 總則`, { tables }));
+  return { status: 'conditional', items };
+}
+
 // 「經使用 statin 單一治療 6-8 週（或清單品項 3 個月）未達治療目標」共用判定
-function monoPath(x, ctx, { listed, ruleB, ruleList, list, cite, drugWord }) {
+function monoCore(x, ctx, { listed, ruleB, ruleList, list, cite, drugWord }) {
   const minW = DECISIONS.Q11_minMonoWeeks;
   const w = x.statin_mono_weeks;
   const items = [];
+  // S33 加藥模式：第2款「未達治療目標」需要目標值；適用表目標無法判定 → 不推定（鐵律 2）。現行模式此情形已由 tableGate 擋下
+  if (ctx.addon && ctx.target === null) {
+    items.push(item('S33-TARGET', `加藥模式：${ctx.tableName}治療目標無法判定（${ctx.targetReason}），本款無法判定；不推定治療目標（S33）。`, ctx.tableCite));
+    return { status: 'undetermined', items };
+  }
   if (w === null || w < minW) {
     items.push(item(ruleB, `需先經 statin 單一治療 6-8 週未達治療目標（目前 ${w === null ? '未填／未使用' : `${w} 週`}；以 ≧${minW} 週起算，Q11）。`, cite));
     if (listed !== 'no') items.push(item(ruleList, `若為清單品項（${list}），需 statin 單一治療 3 個月未達治療目標。`, cite));
@@ -418,7 +456,13 @@ function monoPath(x, ctx, { listed, ruleB, ruleList, list, cite, drugWord }) {
 const Q12_NOTE = (cite) => item('Q12', '保守解讀：仍要求符合表一／表二起始條件（公告版已刪「符合全民健康保險降血脂藥物給付規定表」字樣，第 82 次共擬會議通過版保留）（Q12）。',
   `${cite}；共擬會議藥品部分第82次會議紀錄 p.50–51`);
 
+// S33（owner 2026-11-26）加藥模式：不要求表一／表二起始值，改附 S33 說明；治療目標無法判定時不猜（鐵律 2）
+const S33_NOTE = (cite) => item('S33', '加藥模式：評估 2.6.2 加 ezetimibe／2.6.3 換含 ezetimibe 複方，不要求符合表一／表二起始藥物治療血脂值；治療目標仍依適用表（Q10）。',
+  `${cite}；S33（owner 2026-11-26）`);
+const S33_HINT = (cite) => item('S33-HINT', '需 statin 單一治療 6-8 週未達治療目標（清單品項需 3 個月）', cite);
+
 function tableGate(ctx) {
+  if (ctx.addon) return null; // S33：加藥模式不要求起始值；目標無法判定只擋第2款（monoPath）
   // Q12：仍須先符合表一（或表二）起始條件
   if (!DECISIONS.Q12_requireTableEligibility) return null;
   if (ctx.elig === 'eligible') return null;
@@ -435,9 +479,10 @@ function evalEzetimibe(x, ctx) {
     return { status: 'not_yet', items: [item('EZE-IND', '需先確認診斷（原發性高膽固醇血症／HoFH／同型接合子性麥脂醇血症）：本品限用於原發性高膽固醇血症、同型接合子家族性高膽固醇血症、同型接合子性麥脂醇血症（植物脂醇血症）患者；未勾選以上診斷。', cite)] };
   }
   items.push(item('EZE-IND', '適應症成立（原發性高膽固醇血症／HoFH／同型接合子性麥脂醇血症）。', cite));
-  if (DECISIONS.Q12_requireTableEligibility) items.push(Q12_NOTE(cite));
-  // statin 不耐受（第1款無等待期）且只有用藥中數值：不判不符合，請查用藥前 LDL-C
-  const gate = x.statin_intolerant && ctx.elig === 'not_changeable'
+  if (ctx.addon) items.push(S33_NOTE(cite));
+  else if (DECISIONS.Q12_requireTableEligibility) items.push(Q12_NOTE(cite));
+  // statin 不耐受（第1款無等待期）且只有用藥中數值：不判不符合，請查用藥前 LDL-C（加藥模式不看起始值，不適用）
+  const gate = !ctx.addon && x.statin_intolerant && ctx.elig === 'not_changeable'
     ? { status: 'undetermined', text: `現用藥且 statin 不耐受：用藥中數值未達${ctx.tableName}起始值，無法確認用藥前是否符合，本項無法判定；請查用藥前 LDL-C（Q12）。` }
     : tableGate(ctx);
   if (gate) return { status: gate.status, items: [...items, item('EZE-TABLE', gate.text, ctx.tableCite)] };
@@ -452,6 +497,7 @@ function evalEzetimibe(x, ctx) {
   if (DECISIONS.Q16_ezeByArticle262 && ctx.tierIsT1) {
     p.items.push(item('Q16', '表一處方規定寫「中至高強度 statin 或合併 ezetimibe」；本工具 ezetimibe 給付依 2.6.2 專條判定（Q16）。', 'F p.37 表一處方規定；F p.41 2.6.2'));
   }
+  if (ctx.addon && p.status === 'eligible') p.items.push(S33_HINT(`${cite} 第2款`));
   return { status: p.status, items: [...items, ...p.items] };
 }
 
@@ -468,7 +514,8 @@ function evalCombo(x, ctx) {
     return { status: 'not_yet', items: [item('CMB-IND', '需先確認診斷（原發性高膽固醇血症／HoFH）：本類複方限用於原發性高膽固醇血症、同型接合子家族性高膽固醇血症（HOFH）病患；未勾選以上診斷。', `${cite} 第1款`)] };
   }
   items.push(item('CMB-IND', '適應症成立（原發性高膽固醇血症／HoFH）。', `${cite} 第1款`));
-  if (DECISIONS.Q12_requireTableEligibility) items.push(Q12_NOTE(cite));
+  if (ctx.addon) items.push(S33_NOTE(cite));
+  else if (DECISIONS.Q12_requireTableEligibility) items.push(Q12_NOTE(cite));
   const gate = tableGate(ctx);
   if (gate) return { status: gate.status, items: [...items, item('CMB-TABLE', gate.text, ctx.tableCite)] };
   if (x.statin_intolerant) {
@@ -476,6 +523,7 @@ function evalCombo(x, ctx) {
     return { status: 'not_eligible', items };
   }
   const p = monoPath(x, ctx, { listed: x.cmb_listed, ruleB: 'CMB-B', ruleList: 'CMB-B-LIST', list: CMB_LIST, cite: `${cite} 第2款`, drugWord: '得使用本類複方' });
+  if (ctx.addon && p.status === 'eligible') p.items.push(S33_HINT(`${cite} 第2款`));
   return { status: p.status, items: [...items, ...p.items] };
 }
 
@@ -625,8 +673,36 @@ function evalTG(x) {
   };
 }
 
+// S33 owner 裁定「丙」（2026-11-27）：無基線時中／低／0 項層無法排除 HI-3（LDL-C≧190 → 高風險，F p.39 三(三)），
+// 但表一目標隨風險升高只會更嚴 → 照算出的層級給目標；只在「已達標且目前≧高風險目標」時警示（未達標換更嚴目標仍未達標）
+// 用藥前 LDL-C 只有 6 個月內最高值（ldl_basis peak）同樣無法排除 HI-3（TIER-PEAK）→ 同樣警示，文字註明來源（Codex r1）
+function hi3Warn(x, t1, isT1) {
+  const hiT = T1.HI.ldlT;
+  const peak = x.ldl !== null && x.ldl_basis === 'peak';
+  if (!isT1 || (x.ldl !== null && !peak) || !['MOD', 'LOW', 'ZERO'].includes(t1.tier.id) || t1.targets.ldl.met !== true || x.ldl_current < hiT) return null;
+  const cite = `HI-3：F p.39 三(三)；T1-HI：F p.37 表一／${T1.HI.row}`;
+  if (peak) return item('S33-HI3', `用藥前 LDL-C 只有 6 個月內最高值 ${x.ldl}：若更早曾≧190，屬高風險（目標 <${hiT}），目前值 ${x.ldl_current} 可能其實未達標；請補用藥前 LDL-C 再評估。`, cite, { peak: x.ldl });
+  return item('S33-HI3', `未填用藥前 LDL-C：若用藥前 LDL-C≧190，屬高風險（目標 <${hiT}），目前值 ${x.ldl_current} 可能其實未達標；請補用藥前 LDL-C 再評估。`, cite);
+}
+
+// S33 加藥模式：表一（依風險層級）、表二（依列別）LDL-C 目標並列，標本次採用者（Q10）；無法判定者 value null，不猜
+function addonTargets(x, table1, table2, isT1) {
+  const t1 = table1 || evalTable1(x);
+  const t2 = table2 || evalTable2(x);
+  const targets = [
+    { table: '表一', label: t1.tier.label, value: t1.targets.ldl.value, met: t1.targets.ldl.met ?? null, cite: t1.targets.ldl.cite || t1.eligibility.cite, used: isT1 },
+    { table: '表二', label: t2.row.id ? `第${t2.row.id.slice(3)}列：${t2.row.label}` : t2.row.label, value: t2.targets.ldl.value, met: t2.targets.ldl.met ?? null, cite: t2.targets.ldl.cite || t2.row.cite, used: !isT1 },
+  ];
+  // 達標與否沿用適用表本身的判定（與 ctx.ldlMet 同源），不另算
+  const met = (isT1 ? t1 : t2).targets.ldl.met;
+  // unsure：S33 Y2 兩表各標達標結論（UI、摘要）
+  return { note: S33_NOTE('F p.41 2.6.2／2.6.3'), targets, used: targets.find((t) => t.used), current: x.ldl_current, met: met ?? null, unsure: x.table_choice === 'unsure', warn: hi3Warn(x, t1, isT1) };
+}
+
 // ── 主函式 ──
-export function evaluate(raw = {}) {
+// opts.mode：'standard'（預設，現行路線）／'addon'（S33 加 Ezetimibe 評估：2.6.2／2.6.3 略過 Q12 tableGate、附目標值）
+export function evaluate(raw = {}, { mode = 'standard' } = {}) {
+  const addon = mode === 'addon';
   const x = normalize(raw);
   const useT1 = x.table_choice !== 'yes' || !DECISIONS.D2_table2;
   const useT2 = DECISIONS.D2_table2 && (x.table_choice === 'yes' || (x.table_choice === 'unsure' && DECISIONS.Q3_unsureShowsBoth));
@@ -643,6 +719,7 @@ export function evaluate(raw = {}) {
   const src = table1 || table2;
   const isT1 = !!table1;
   const ctx = {
+    addon,
     tierIsT1: isT1,
     tableName: isT1 ? '表一' : '表二',
     tableCite: isT1 ? 'F p.37 表一' : 'F p.40 表二',
@@ -652,6 +729,12 @@ export function evaluate(raw = {}) {
     target: src.targets.ldl.value,
     targetCite: src.targets.ldl.cite,
   };
+  if (addon) ctx.targetReason = '風險層級或列別無法判定';
+  // S33 Y2：適用表不確定（並列）→ 第2款另看表二目標（monoPath）
+  if (addon && x.table_choice === 'unsure' && table1 && table2) {
+    const t = table2.targets.ldl;
+    ctx.alt = { tableName: '表二', target: t.value, met: t.met, cite: t.cite || table2.row.cite, reason: table2.row.label };
+  }
 
   const drugs = [];
   if (table1) {
@@ -683,7 +766,7 @@ export function evaluate(raw = {}) {
   drugs.push({ id: 'bempedoic', name: 'Bempedoic acid（ATP citrate lyase 抑制劑）', status: 'no_article',
     items: [item('NOART-2', '給付規定無專條，是否收載請查健保用藥品項。表一處方規定僅列「ATP citrate lyase 抑制劑」為可考慮的 non-statin 類別。', 'F p.37 表一處方規定；全文無 bempedoic acid 專條')] });
 
-  return {
+  const r = {
     meta: META,
     input: x,
     scope,
@@ -692,4 +775,6 @@ export function evaluate(raw = {}) {
     drugs,
     tg: DECISIONS.D5_tgTable ? evalTG(x) : null,
   };
+  if (addon) r.addon = addonTargets(x, table1, table2, isT1);
+  return r;
 }

@@ -1,7 +1,7 @@
 // 病歷用純文字摘要：chartSummary(evaluate() 的結果, 'YYYY-MM-DD') → 純文字，每行一項。
 // 純函式：只讀引擎輸出的結構化結果，不抓 DOM、不含病人識別資料。台灣病歷慣例以英文縮寫為主。
 import { RECENT_LIPID_NOTE, firstC10Text, basisLine, manualLine, ldlLine, sourceLabel } from './nhi_import_rules.js';
-import { round2 } from './engine.js';
+import { round2, decisiveItem } from './engine.js';
 
 const HEADER = '[NHI lipid criteria 2.6 (eff. 2026/09/01)]';
 
@@ -124,19 +124,58 @@ function txLine(x) {
 }
 
 // ezetimibe 結論的簡短理由：取決定性的最後一項（略過 Q16 附註與 3 個月勾選提示）
+const MONO_WHY = { eligible: 'statin mono ≥6-8 wk not at target', not_yet: 'needs statin mono ≥6-8 wk not at target', not_eligible: 'already at LDL-C target', undetermined: 'needs current LDL-C', conditional: 'listed product needs statin mono ≥3 mo' };
+const LIST_WHY = { eligible: 'listed product, statin mono ≥3 mo not at target', not_yet: 'listed product needs statin mono ≥3 mo', conditional: 'listed product needs statin mono ≥3 mo' };
 const EZE_WHY = {
   'EZE-IND': 'needs dx: primary HC/HoFH/sitosterolemia',
   'EZE-TABLE': { not_eligible: 'start criteria not met', undetermined: 'start criteria undetermined' },
   'EZE-A': 'statin intolerance',
-  'EZE-B': { eligible: 'statin mono ≥6-8 wk not at target', not_yet: 'needs statin mono ≥6-8 wk not at target', not_eligible: 'already at LDL-C target', undetermined: 'needs current LDL-C', conditional: 'listed product needs statin mono ≥3 mo' },
-  'EZE-B-LIST': { eligible: 'listed product, statin mono ≥3 mo not at target', not_yet: 'listed product needs statin mono ≥3 mo', conditional: 'listed product needs statin mono ≥3 mo' },
+  'EZE-B': MONO_WHY,
+  'EZE-B-LIST': LIST_WHY,
+  'S33-TARGET': 'LDL-C target undetermined',
 };
-function ezeLine(d) {
-  const key = d.items.filter((i) => i.ruleId !== 'Q16' && i.ruleId !== 'MONO-3M-HINT').at(-1).ruleId;
-  const w = EZE_WHY[key];
-  const why = typeof w === 'string' ? w : w && w[d.status];
-  return `Ezetimibe (2.6.2): ${ST[d.status]}${why ? ` (${why})` : ''}`;
+// 2.6.3 複方：只在加藥模式（S33）列入摘要
+const CMB_WHY = {
+  'CMB-GEM': 'not with gemfibrozil',
+  'CMB-IND': { not_yet: 'needs dx: primary HC/HoFH', not_eligible: 'not indicated for sitosterolemia' },
+  'CMB-NOINTOL': 'no statin-intolerance path in 2.6.3',
+  'CMB-B': MONO_WHY,
+  'CMB-B-LIST': LIST_WHY,
+  'S33-TARGET': 'LDL-C target undetermined',
+};
+// S33 Y2：適用表不確定、兩表結論不同（engine S33-TABLES）
+const tablesWhy = (it) => `depends on product table, Q3: ${it.tables.map((t) => `${t.table} <${t.target} ${t.met ? 'at target' : 'not at target'} → ${ST[t.status]}`).join('; ')}`;
+function drugWhyLine(label, d, WHY) {
+  const it = decisiveItem(d);
+  const w = it.ruleId === 'S33-TABLES' ? tablesWhy(it) : WHY[it.ruleId];
+  const alt = d.items.find((i) => i.ruleId === 'S33-ALT'); // S33 Y2：另一表目標無法判定
+  const why = [typeof w === 'string' ? w : w && w[d.status], alt && `${alt.table} target undetermined`].filter(Boolean).join('; ');
+  return `${label}: ${ST[d.status]}${why ? ` (${why})` : ''}`;
 }
+const ezeLine = (d) => drugWhyLine('Ezetimibe (2.6.2)', d, EZE_WHY);
+
+// S33 加藥模式：註明「以加藥評估」、所用目標與表一／表二目標
+function addonLine(a) {
+  if (a.unsure) return `${ADDON_HEAD}${unsureTargets(a)}`;
+  const used = a.used.value === null ? `LDL-C target undetermined (${a.used.table})` : `LDL-C target <${a.used.value} mg/dL (${a.used.table}, used)`;
+  const other = a.targets.filter((t) => !t.used).map((t) => `${t.table} ${t.value === null ? 'undetermined' : `<${t.value} mg/dL`}`);
+  const cur = a.met === null ? '' : `; current LDL-C ${a.current}: ${a.met ? 'at target' : 'not at target'}`;
+  return `${ADDON_HEAD}${[used, ...other].join('; ')}${cur}`;
+}
+const ADDON_HEAD = '以加藥評估 (add-on: 2.6.2 ezetimibe / 2.6.3 ezetimibe-statin combo; start-of-treatment criteria not required, S33): ';
+// S33 Y2：適用表不確定 → 兩表各標達標結論
+function unsureTargets(a) {
+  const t = a.targets.map((x, i) => {
+    const name = i === 0 ? `${x.table} LDL-C target` : x.table;
+    if (x.value === null) return `${x.table}${i === 0 ? ' LDL-C' : ''} target undetermined`;
+    return `${name} <${x.value} mg/dL${x.met === null ? '' : `: ${x.met ? 'at target' : 'not at target'}`}`;
+  });
+  return `table uncertain (Q3) — ${t.join('; ')}${a.current === null ? '' : `; current LDL-C ${a.current}`}`;
+}
+// owner 裁定「丙」：未填用藥前 LDL-C 而已達標（目前≧100）→ HI-3 警示（engine hi3Warn）
+const hi3Line = (a) => (a.warn.peak === undefined
+  ? `WARNING (add-on): baseline LDL-C not entered — if pre-treatment LDL-C ≥190, risk is high (target <100; HI-3, T1-HI), so current LDL-C ${a.current} may not be at target; enter baseline LDL-C and re-evaluate.`
+  : `WARNING (add-on): baseline LDL-C is only the 6-month peak (${a.warn.peak}) — if earlier LDL-C ≥190, risk is high (target <100; HI-3, T1-HI), so current LDL-C ${a.current} may not be at target; enter pre-treatment LDL-C and re-evaluate.`);
 
 // 健保雲端帶入的降脂用藥（nhi_import_rules.js lipidMeds()）：一品項一行；只在有帶入資料時呼叫（S25）
 function medsLines(m) {
@@ -182,7 +221,8 @@ export function chartSummary(r, date, basis = null) {
   const tx = txLine(x);
   if (tx) L.push(tx);
   const drug = (id) => r.drugs.find((d) => d.id === id);
-  if (x.statin_mono_weeks !== null || x.ldl_current !== null || x.statin_intolerant || x.dx_hofh || x.dx_sitosterolemia) L.push(ezeLine(drug('ezetimibe')));
+  if (r.addon) L.push(addonLine(r.addon), ...(r.addon.warn ? [hi3Line(r.addon)] : []), ezeLine(drug('ezetimibe')), drugWhyLine('Ezetimibe/statin combo (2.6.3)', drug('combo'), CMB_WHY));
+  else if (x.statin_mono_weeks !== null || x.ldl_current !== null || x.statin_intolerant || x.dx_hofh || x.dx_sitosterolemia) L.push(ezeLine(drug('ezetimibe')));
   const evo = drug('evolocumab'), ali = drug('alirocumab');
   const pcsk9Input = EVENT[x.major_cv_event] || x.hofh_genetic || x.statin_eze_combo_months !== null || x.high_or_max_statin_months !== null || x.eze_add_on_months !== null;
   if (evo && pcsk9Input) {

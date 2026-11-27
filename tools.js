@@ -3,6 +3,7 @@
 // 外部工具（type: 'external'）：只登錄 url（https 絕對網址、不帶參數），程式在各自 project；另開分頁。
 // 託管工具（type: 'hosted'）：程式在本 repo website/<path>，但部署在他站（Vercel）；目錄頁連 url（另開分頁、標 badge），
 //   sync 不複製該資料夾、改在 B 產生轉址頁。regulation／officialUrl／lastUpdate 照站內工具登錄（託管頁讀本表渲染頁尾）。
+// newTab：站內工具在目錄頁另開新分頁（true 時工具頁 renderHeader 傳 closeOnHome，「返回主頁」關閉分頁）。
 // no：卡片編號（首頁以數字徽章顯示）。固定不變，不隨排序或增刪改變；新工具取下一個號碼，編號永不重用。
 // lastUpdate：站內工具最後一次上線更新日（YYYY-MM-DD，本機日期）；首頁卡片與工具各頁 footer 顯示「last_update：…」。
 //   每次更新上線前改成當天；sync_site.js 會擋「工具檔案有變更但 lastUpdate 不是當天」（docs/update_runbook.md）。
@@ -23,8 +24,9 @@ export const TOOLS = [
     regulation: '健保藥品給付規定 2.6.1–2.6.4，115/9/1 生效（依 115/10/22 版完整給付規定）',
     officialUrl: OFFICIAL_URL,
     status: '上線', // 首頁不渲染狀態標籤
-    lastUpdate: '2026-11-16',
-    version: 8, // 流水版號：每次上線 +1（owner 2026-11-16；起算＝先前 7 個 lastUpdate：10-31、11-02、11-04、11-05、11-06、11-08、11-12）
+    newTab: true, // 目錄頁另開新分頁；工具頁「返回主頁」關閉本分頁（owner 2026-11-26，S33）
+    lastUpdate: '2026-11-27',
+    version: 9, // 流水版號：每次上線 +1（owner 2026-11-16；起算＝先前 7 個 lastUpdate：10-31、11-02、11-04、11-05、11-06、11-08、11-12；v8 11-16）
     pages: ['drugs.html', 'drug_list.html', 'table1.html', 'table2.html', 'statin_intensity.html', 'list_262.html', 'list_263.html', 'articles.html'], // 工具資料夾內的其他頁（查可用藥物、完整藥物清單、表一／表二／強度專用頁、2.6.2／2.6.3 清單品項頁、2.6 全文頁）
     pending: [
       {

@@ -3,13 +3,22 @@
 const CLINICAL = '本工具為臨床輔助，非處方依據；一切以健保署公告為準。';
 export const DISCLAIMER = CLINICAL + '輸入資料只在瀏覽器內計算，不會送出或儲存。';
 
-export function renderHeader(root, { showHome = true } = {}) {
+// closeOnHome：「返回主頁」改為關閉本分頁（另開分頁的工具用；S33）。瀏覽器只允許關閉由連結／腳本開出且未換頁的分頁，
+// 關不掉時（書籤直開、分頁內換過頁）短暫延遲後改導向主頁，按鈕不會沒反應。
+export function renderHeader(root, { showHome = true, closeOnHome = false } = {}) {
   const el = document.createElement('header');
   el.className = 'site-header';
   if (showHome) {
     const a = document.createElement('a');
     a.href = root + 'index.html';
     a.textContent = '← 返回主頁';
+    if (closeOnHome) {
+      a.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        window.close();
+        setTimeout(() => { if (!window.closed) location.href = root + 'index.html'; }, 200);
+      });
+    }
     el.append(a);
   }
   const t = document.createElement('span');

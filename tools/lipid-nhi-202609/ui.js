@@ -2,7 +2,7 @@
 import { TOOLS } from '../../tools.js';
 import { renderHeader, renderFooter, versionText } from '../../common/layout.js';
 import { renderPendingNotice } from '../../common/pending.js';
-import { evaluate, round2 } from './engine.js';
+import { evaluate, round2, decisiveItem } from './engine.js';
 import { linkRefs, installRefPopup } from './ref_links.js';
 import { lookupDrug, infoOf, NOT_FOUND_TEXT, COVERAGE_NOTE } from './drug_lookup.js';
 import { chartSummary, localDate } from './summary.js';
@@ -13,7 +13,7 @@ import { importBasis, importContext, RECENT_LIPID_NOTE, sourceLabel } from './nh
 
 const tool = TOOLS.find((t) => t.id === 'lipid-nhi-202609');
 document.getElementById('tool-name').textContent = tool.name;
-renderHeader('../../');
+renderHeader('../../', { closeOnHome: true });
 renderFooter({ regulation: tool.regulation, officialUrl: tool.officialUrl, lastUpdate: tool.lastUpdate, version: versionText(tool) });
 renderPendingNotice(tool);
 
@@ -126,10 +126,69 @@ function renderTargets(b, tg) {
   if (tg.tc && tg.tc.value !== null) b.append(citeLine(`TC：${tg.tc.text}${tg.tc.met === null ? '' : tg.tc.met ? '（已達）' : '（未達）'}`, `${tg.tc.ruleId}｜${tg.tc.cite}`));
 }
 
+// S33「加 Ezetimibe」開關（預設關）：開＝加藥模式，以 engine mode 'addon' 重新評估
+let addonMode = false;
+function addonSwitch() {
+  const lab = el('label', 'addon-switch');
+  const box = el('input');
+  box.type = 'checkbox';
+  box.checked = addonMode;
+  // 與「評估」按鈕一樣先過表單驗證；不通過 → 開關復原、不重評
+  box.addEventListener('change', () => {
+    if (!form.checkValidity()) { box.checked = addonMode; form.reportValidity(); return; }
+    addonMode = box.checked;
+    evaluateNow();
+  });
+  lab.append(box, ' 加 Ezetimibe（評估 2.6.2 加 ezetimibe／2.6.3 換含 ezetimibe 複方）');
+  return lab;
+}
+
+// 加藥模式：表一／表二 LDL-C 目標並列，標本次採用者＋目前值與是否達標；2.6.2／2.6.3 結論（細節見下方可選藥物）
+function renderAddon(r) {
+  const a = r.addon;
+  const b = block('加藥評估（2.6.2 加 ezetimibe／2.6.3 換含 ezetimibe 複方）');
+  b.append(list([a.note]));
+  for (const t of a.targets) {
+    const p = el('p');
+    p.append(`${t.table}（${t.label}）LDL-C 目標：`, el('b', '', t.value === null ? '無法判定' : `LDL-C<${t.value}mg/dL`));
+    // S33 Y2：適用表不確定 → 兩表各標達標結論（取代「本次採用」）
+    if (a.unsure) p.append(' ', el('span', 'tag-auto', t.met === null ? '無法判斷是否達標' : t.met ? '依此表已達標' : '依此表未達標'));
+    else if (t.used) p.append(' ', el('span', 'tag-auto', '本次採用'));
+    p.append(el('span', 'cite', `〔${t.cite}〕`));
+    b.append(p);
+  }
+  const cur = el('p');
+  if (a.used.value === null) cur.append(badge('undetermined'), ` ${a.used.table}治療目標無法判定，不推定目標值。${a.current === null ? '' : `目前 LDL-C ${a.current}。`}`);
+  else if (a.current === null) cur.append('目前 LDL-C：未填（需「目前 LDL-C」才能判斷是否達標）');
+  else if (a.unsure) cur.append(`目前 LDL-C ${a.current}（是否達標見上方各表標示）`);
+  else cur.append(`目前 LDL-C ${a.current}：`, el('b', '', a.met ? '已達標' : '未達標'), `（${a.used.table} LDL-C<${a.used.value}mg/dL）`);
+  b.append(cur);
+  // owner 裁定「丙」：未填用藥前 LDL-C 而已達標（目前≧100）→ 醒目警示 HI-3
+  if (a.warn) {
+    const w = el('p', 'notice', a.warn.text);
+    w.append(el('span', 'cite', `〔${a.warn.ruleId}｜${a.warn.cite}〕`));
+    b.append(w);
+  }
+  for (const d of [drugOf(r, 'ezetimibe'), drugOf(r, 'combo')]) {
+    const p = el('p');
+    p.append(badge(d.status), ' ', el('b', '', d.name));
+    // 符合 → S33-HINT；其他結論 → 決定性原因（與摘要同一個 engine item；S33 Y1）
+    const h = d.items.find((i) => i.ruleId === 'S33-HINT');
+    const why = h || (d.status === 'eligible' ? null : decisiveItem(d));
+    if (why) p.append('：', why.text, el('span', 'cite', `〔${why.ruleId}｜${why.cite}〕`));
+    const alt = d.items.find((i) => i.ruleId === 'S33-ALT');
+    if (alt) p.append(' ', alt.text, el('span', 'cite', `〔${alt.ruleId}｜${alt.cite}〕`));
+    b.append(p);
+  }
+}
+const drugOf = (r, id) => r.drugs.find((d) => d.id === id);
+
 function render(r) {
   out.replaceChildren();
   out.hidden = false;
-  out.append(el('h2', '', '評估結果'));
+  const head = el('div', 'result-head');
+  head.append(el('h2', '', '評估結果'), addonSwitch());
+  out.append(head);
   // 健保雲端 .json 帶入（只在有帶入時顯示，置於最上方）：S27 提示 → S25 降脂用藥 → S27 判讀所用資料
   const data = importedData();
   const basis = data && importBasis(data, readForm(), (f, v) => displayValue(form, f, v), changedFields(form));
@@ -147,6 +206,7 @@ function render(r) {
     block(`判讀所用資料（${sourceLabel(basis)}）`).append(basisBlock(basis));
     if (basis.manual.length) block('判讀所用資料（手動輸入）').append(manualBlock(basis.manual));
   }
+  if (r.addon) renderAddon(r); // 帶入資料（S27／S31 置頂）之後、各表結果之前
   block('適用表').append(list(r.scope));
 
   const t1 = r.table1;
@@ -309,15 +369,19 @@ for (const b of form.querySelectorAll('button[data-clear]')) {
 
 form.addEventListener('input', refresh);
 form.addEventListener('change', refresh);
+function evaluateNow() {
+  const x = readForm();
+  render(evaluate({ ...x, ...importContext(importedData(), x) }, { mode: addonMode ? 'addon' : 'standard' }));
+}
 form.addEventListener('submit', (ev) => {
   ev.preventDefault();
-  const x = readForm();
-  render(evaluate({ ...x, ...importContext(importedData(), x) }));
+  evaluateNow();
 });
 // 「清空重評」：整份表單回到初始狀態（所有欄位、藥品查詢結果、HoFH 連動、結果卡與病歷摘要），再重算停用狀態
 function resetAll() {
   resetFields(form);
   hofhAuto = false;
+  addonMode = false;
   $('drug-q-out').replaceChildren();
   out.replaceChildren();
   out.hidden = true;

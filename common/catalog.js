@@ -4,12 +4,10 @@ export function renderToolList(list, tools) {
     const external = t.type === 'external' || t.type === 'hosted'; // hosted：程式在本 repo、託管在他站（tools.js）
     const a = document.createElement('a');
     a.className = 'tool-btn';
-    if (external) {
-      a.href = t.url;
+    a.href = external ? t.url : t.path + 'index.html';
+    if (external || t.newTab === true) { // newTab：站內工具也另開分頁（tools.js；S33）
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
-    } else {
-      a.href = t.path + 'index.html';
     }
     const no = document.createElement('span');
     no.className = 'no';
