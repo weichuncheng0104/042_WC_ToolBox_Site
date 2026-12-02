@@ -21,12 +21,12 @@ export const TOOLS = [
     name: '健保降血脂藥物評估工具',
     description: '依健保藥品給付規定 2.6.1–2.6.4，評估降血脂藥物給付與 LDL-C 治療目標。',
     path: 'tools/lipid-nhi-202609/',
-    regulation: '健保藥品給付規定 2.6.1–2.6.4，115/9/1 生效（依 115/10/22 版完整給付規定）',
+    regulation: '健保藥品給付規定 2.6.1–2.6.4，115/12/1 生效（依 115/10/22 版完整給付規定及 115/12/1 修訂，健保審字第1150672925號）',
     officialUrl: OFFICIAL_URL,
     status: '上線', // 首頁不渲染狀態標籤
     newTab: true, // 目錄頁另開新分頁；工具頁「返回主頁」關閉本分頁（owner 2026-11-26，S33）
-    lastUpdate: '2026-11-27',
-    version: 10, // 流水版號：每次上線 +1（owner 2026-11-16；起算＝先前 7 個 lastUpdate：10-31、11-02、11-04、11-05、11-06、11-08、11-12；v8 11-16）
+    lastUpdate: '2026-12-02',
+    version: 11, // 流水版號：每次上線 +1（owner 2026-11-16；起算＝先前 7 個 lastUpdate：10-31、11-02、11-04、11-05、11-06、11-08、11-12；v8 11-16；v11 12-02 上線 115/12/1 生效版）
     pages: ['drugs.html', 'drug_list.html', 'table1.html', 'table2.html', 'statin_intensity.html', 'list_262.html', 'list_263.html', 'articles.html'], // 工具資料夾內的其他頁（查可用藥物、完整藥物清單、表一／表二／強度專用頁、2.6.2／2.6.3 清單品項頁、2.6 全文頁）
     pending: [
       {
@@ -37,7 +37,7 @@ export const TOOLS = [
         replaces: '115/9/1',
         summary: '2.6.1 表二清單刪 3 項（改適用表一）、2.6.3 三個月清單刪 3 項（回到 6–8 週）、上述 6 項降價',
         branch: 'pending/20261201-nhi-1150672925',
-        status: 'prepared',
+        status: 'deployed',
       },
     ],
   },

@@ -1,7 +1,8 @@
 // 由 script/extract_drug_codes.js --write 自 Source_Info 官方文字檔產生；勿手改（核對 script 會 fail）。
-// 來源與抽取方式：spec/lipid-nhi-202609/drug_codes.md。F＝完整給付規定（115.10.22 更新）PDF 頁碼。
+// 來源與抽取方式：spec/lipid-nhi-202609/drug_codes.md。F＝完整給付規定（115.10.22 更新）PDF 頁碼；
+// 已套用 115/12/1 修訂（健保審字第1150672925號 附件2 刪除 6 碼，改列附件1 品項）。
 // category：t2＝2.6.1 總則所列（不適用表一、僅適用表二）；eze3m＝2.6.2 清單（需 statin 單一治療 3 個月）；
-//           cmb3m＝2.6.3 清單（需 statin 單一治療 3 個月）；ann1＝公告附件1 擴增給付範圍品項（rule＝其適用條文）。
+//           cmb3m＝2.6.3 清單（需 statin 單一治療 3 個月）；ann1＝公告附件1 擴增給付範圍品項（115/9/1、115/12/1；rule＝其適用條文）。
 export const DRUG_CODES = [
   { code: "AC46402100", name: "Simvatin film coating tablets 20mg", group: "simvastatin", category: "t2", cite: "F p.33 2.6.1" },
   { code: "AB47348100", name: "Vatatin F.C. tablets 20mg \"STANDARD\"", group: "simvastatin", category: "t2", cite: "F p.33 2.6.1" },
@@ -66,7 +67,6 @@ export const DRUG_CODES = [
   { code: "AC56319100", name: "Lipiminus F.C.tablets 10mg", group: "atorvastatin", category: "t2", cite: "F p.35 2.6.1" },
   { code: "AC57133100", name: "Atotin F.C. tablets 40mg", group: "atorvastatin", category: "t2", cite: "F p.35 2.6.1" },
   { code: "AC52301100", name: "Lipiminus F.C tablets 40mg", group: "atorvastatin", category: "t2", cite: "F p.35 2.6.1" },
-  { code: "AC57930100", name: "Atova F.C. tablets 10mg \"Yu Sheng\"", group: "atorvastatin", category: "t2", cite: "F p.35 2.6.1" },
   { code: "AC56682100", name: "Atoroty F.C. tablets 10mg", group: "atorvastatin", category: "t2", cite: "F p.35 2.6.1" },
   { code: "AC50086100", name: "Atorcal F.C. tablets 40 mg \"S.C.\"", group: "atorvastatin", category: "t2", cite: "F p.35 2.6.1" },
   { code: "AB57967100", name: "Atorstin film coated tablets 10mg", group: "atorvastatin", category: "t2", cite: "F p.35 2.6.1" },
@@ -100,9 +100,7 @@ export const DRUG_CODES = [
   { code: "AC58622100", name: "Rotlip film-coated tablets 5mg", group: "rosuvastatin", category: "t2", cite: "F p.36 2.6.1" },
   { code: "AC58098100", name: "Crosuty F.C. tablets 5mg", group: "rosuvastatin", category: "t2", cite: "F p.36 2.6.1" },
   { code: "AC60197100", name: "Rosutor film-coated tablets 20mg", group: "rosuvastatin", category: "t2", cite: "F p.36 2.6.1" },
-  { code: "BC25350100", name: "Livalo tablets 2mg", group: "pitavastatin", category: "t2", cite: "F p.36 2.6.1" },
   { code: "AA58648100", name: "Pitarty F.C. tablets 2mg", group: "pitavastatin", category: "t2", cite: "F p.36 2.6.1" },
-  { code: "BC27002100", name: "Livalo OD tablets 2mg", group: "pitavastatin", category: "t2", cite: "F p.36 2.6.1" },
   { code: "AC58526100", name: "Pitastatin F.C. tablets 2mg", group: "pitavastatin", category: "t2", cite: "F p.36 2.6.1" },
   { code: "AC58633100", name: "Pitarty F.C. tablets 4mg", group: "pitavastatin", category: "t2", cite: "F p.36 2.6.1" },
   { code: "AC58525100", name: "Pitastatin F.C. tablets 4mg", group: "pitavastatin", category: "t2", cite: "F p.36 2.6.1" },
@@ -128,11 +126,8 @@ export const DRUG_CODES = [
   { code: "BC28502100", name: "Ezta-SM 10+20 (ezetimibe and simvastatin tablets 10mg/20mg)", group: null, category: "cmb3m", cite: "F p.41 2.6.3 第2款" },
   { code: "AC62052100", name: "Zoliton tablets 10/20mg", group: null, category: "cmb3m", cite: "F p.41 2.6.3 第2款" },
   { code: "AC62053100", name: "Zoliton tablets 10/10mg", group: null, category: "cmb3m", cite: "F p.41 2.6.3 第2款" },
-  { code: "AC62140100", name: "Zovastin tablets 10/10mg", group: null, category: "cmb3m", cite: "F p.41 2.6.3 第2款" },
-  { code: "AC62139100", name: "Zovastin tablets 10/20mg", group: null, category: "cmb3m", cite: "F p.41 2.6.3 第2款" },
   { code: "BC28181100", name: "Cretrol Tab. 10/10 mg", group: null, category: "cmb3m", cite: "F p.41 2.6.3 第2款" },
   { code: "BC28182100", name: "Cretrol Tab. 10/20 mg", group: null, category: "cmb3m", cite: "F p.41 2.6.3 第2款" },
-  { code: "BC28884100", name: "Livazebe combination tablets HD (for 4mg)", group: null, category: "cmb3m", cite: "F p.41 2.6.3 第2款" },
   { code: "AC47928100", name: "Sivasin Film Coated Tablets 20mg", group: "SIMVASTATIN 20MG", category: "ann1", rule: "2.6.1", cite: "公告附件1 p.1 項次1" },
   { code: "AC44998100", name: "Zolotin F.C. Tablets 20mg", group: "SIMVASTATIN 20MG", category: "ann1", rule: "2.6.1", cite: "公告附件1 p.1 項次2" },
   { code: "AC49792100", name: "So. H. F. C. Tablets“ROOT”", group: "SIMVASTATIN 20MG", category: "ann1", rule: "2.6.1", cite: "公告附件1 p.1 項次3" },
@@ -190,4 +185,10 @@ export const DRUG_CODES = [
   { code: "BC24250100", name: "VYTORIN TABLETS 10/20MG", group: "EZETIMIBE 10MG、 SIMVASTATIN 20 MG", category: "ann1", rule: "2.6.3", cite: "公告附件1 p.10 項次55" },
   { code: "BC27283100", name: "ATOZET F.C. Tablets 10/20mg", group: "ATORVASTATIN CALCIUM 20MG、 EZETIMIBE 10 MG", category: "ann1", rule: "2.6.3", cite: "公告附件1 p.10 項次56" },
   { code: "BC26643100", name: "ATOZET F.C. Tablets 10/10mg", group: "ATORVASTATIN CALCIUM 10MG、 EZETIMIBE 10 MG", category: "ann1", rule: "2.6.3", cite: "公告附件1 p.10 項次57" },
+  { code: "AC57930100", name: "Atova F.C. tablets 10mg \"Yu Sheng\"", group: "atorvastatin", category: "ann1", rule: "2.6.1", cite: "健保審字第1150672925號 附件1 項次1（附件2 p.4：自 2.6.1 清單刪除，115/12/1 生效）" },
+  { code: "BC25350100", name: "Livalo tablets 2mg", group: "pitavastatin", category: "ann1", rule: "2.6.1", cite: "健保審字第1150672925號 附件1 項次4（附件2 p.5：自 2.6.1 清單刪除，115/12/1 生效）" },
+  { code: "BC27002100", name: "Livalo OD tablets 2mg", group: "pitavastatin", category: "ann1", rule: "2.6.1", cite: "健保審字第1150672925號 附件1 項次5（附件2 p.5：自 2.6.1 清單刪除，115/12/1 生效）" },
+  { code: "AC62140100", name: "Zovastin tablets 10/10mg", group: null, category: "ann1", rule: "2.6.3", cite: "健保審字第1150672925號 附件1 項次2（附件2 p.6：自 2.6.3 第2款 清單刪除，115/12/1 生效）" },
+  { code: "AC62139100", name: "Zovastin tablets 10/20mg", group: null, category: "ann1", rule: "2.6.3", cite: "健保審字第1150672925號 附件1 項次3（附件2 p.6：自 2.6.3 第2款 清單刪除，115/12/1 生效）" },
+  { code: "BC28884100", name: "Livazebe combination tablets HD (for 4mg)", group: null, category: "ann1", rule: "2.6.3", cite: "健保審字第1150672925號 附件1 項次6（附件2 p.6：自 2.6.3 第2款 清單刪除，115/12/1 生效）" },
 ];

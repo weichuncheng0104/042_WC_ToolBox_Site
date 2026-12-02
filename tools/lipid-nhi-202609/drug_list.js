@@ -3,7 +3,7 @@
 // marks：t2／eze3m／cmb3m／ann1＝給付規定／公告列舉（drug_codes.js），pcsk9＝章節 2.6.4，noChapter＝CSV 章節欄空白、依列舉納入。
 // price＝CSV「支付價」（只收 > 0）；zeroPriceExcluded＝有效、原本會列入但支付價 0 而未列入的代碼數。
 export const DRUG_LIST = {
-  source: {"dataset":"健保署 健保用藥品項查詢項目檔","resource":"A21030000I-E41001-001","url":"https://info.nhi.gov.tw/api/iode0000s01/Dataset?rId=A21030000I-E41001-001","fileDate":"2026-10-28","regulation":"115/10/22"},
+  source: {"dataset":"健保署 健保用藥品項查詢項目檔","resource":"A21030000I-E41001-001","url":"https://info.nhi.gov.tw/api/iode0000s01/Dataset?rId=A21030000I-E41001-001","fileDate":"2026-10-28","regulation":"115/12/1"},
   zeroPriceExcluded: 217,
   items: [
   {"code":"KC01038209","en":"Praluent solution for injection 150mg/ml","zh":"保脂通注射劑150毫克/毫升","ingredient":"ALIROCUMAB 150 MG/ML","generic":"alirocumab","spec":"1 ML 注射劑","atc":"C10AX14","chapter":"2.6.4、2.6.4.1、2.6.4.2","table":1,"marks":["pcsk9"],"price":"4449.00"},
@@ -40,7 +40,7 @@ export const DRUG_LIST = {
   {"code":"AC51598100","en":"Atoty F.C. Tablets 10 mg","zh":"亞妥悠膜衣錠10毫克","ingredient":"ATORVASTATIN (CALCIUM) 10 MG","generic":"atorvastatin","spec":"膜衣錠","atc":"C10AA05","chapter":"2.6.1","table":2,"marks":["t2"],"price":"6.60"},
   {"code":"AC55952100","en":"Atoty F.C. Tablets 20 mg","zh":"亞妥悠膜衣錠 20 毫克","ingredient":"ATORVASTATIN (CALCIUM) 20 MG","generic":"atorvastatin","spec":"膜衣錠","atc":"C10AA05","chapter":"2.6.1","table":2,"marks":["t2"],"price":"11.80"},
   {"code":"AC58041100","en":"Atoty F.C. Tablets 40mg","zh":"亞妥悠膜衣錠40毫克","ingredient":"ATORVASTATIN (CALCIUM) 40 MG","generic":"atorvastatin","spec":"膜衣錠","atc":"C10AA05","chapter":"2.6.1","table":2,"marks":["t2"],"price":"15.40"},
-  {"code":"AC57930100","en":"Atova F.C. Tablets 10mg \"Yu Sheng\"","zh":"\"優生\"雅脂妥膜衣錠10毫克","ingredient":"ATORVASTATIN (CALCIUM) 10 MG","generic":"atorvastatin","spec":"膜衣錠","atc":"C10AA05","chapter":"2.6.1","table":2,"marks":["t2"],"price":"6.60"},
+  {"code":"AC57930100","en":"Atova F.C. Tablets 10mg \"Yu Sheng\"","zh":"\"優生\"雅脂妥膜衣錠10毫克","ingredient":"ATORVASTATIN (CALCIUM) 10 MG","generic":"atorvastatin","spec":"膜衣錠","atc":"C10AA05","chapter":"2.6.1","table":1,"marks":["ann1"],"price":"6.60"},
   {"code":"AA57774100","en":"Atover F.C. Tab. 10mg \"P.L.\"","zh":"\"培力\"抑脂妥膜衣錠10毫克","ingredient":"ATORVASTATIN CALCIUM 10 MG","generic":"atorvastatin","spec":"膜衣錠","atc":"C10AA05","chapter":"2.6.1","table":2,"marks":["t2"],"price":"6.60"},
   {"code":"AA57950100","en":"Atover F.C. Tablets 20mg \"P.L.\"","zh":"\"培力\"抑脂妥膜衣錠20毫克","ingredient":"ATORVASTATIN (CALCIUM) 20 MG","generic":"atorvastatin","spec":"膜衣錠","atc":"C10AA05","chapter":"2.6.1","table":2,"marks":["t2"],"price":"11.80"},
   {"code":"AB54967100","en":"Atover F.C. Tablets 40 mg\"P.L.\"","zh":"\"培力\"抑脂妥膜衣錠 40 毫克","ingredient":"ATORVASTATIN (CALCIUM) 40 MG","generic":"atorvastatin","spec":"膜衣錠","atc":"C10AA05","chapter":"2.6.1","table":2,"marks":["t2"],"price":"15.40"},
@@ -65,8 +65,8 @@ export const DRUG_LIST = {
   {"code":"BC27283100","en":"ATOZET F.C. Tablets 10/20mg","zh":"優泰脂膜衣錠10/20 毫克","ingredient":"ATORVASTATIN CALCIUM 20 MG+EZETIMIBE 10 MG","generic":"atorvastatin + ezetimibe","spec":"膜衣錠","atc":"C10BA05","chapter":"2.6.3","table":1,"marks":["ann1"],"price":"14.90"},
   {"code":"AC62053100","en":"ZOLITON TABLETS 10/10MG","zh":"降脂優錠10/10 毫克","ingredient":"ATORVASTATIN CALCIUM 10 MG+EZETIMIBE 10 MG","generic":"atorvastatin + ezetimibe","spec":"膜衣錠","atc":"C10BA05","chapter":"2.6.3","table":1,"marks":["cmb3m"],"price":"15.20"},
   {"code":"AC62052100","en":"ZOLITON TABLETS 10/20MG","zh":"降脂優錠10/20 毫克","ingredient":"ATORVASTATIN CALCIUM 20 MG+EZETIMIBE 10 MG","generic":"atorvastatin + ezetimibe","spec":"錠劑","atc":"C10BA05","chapter":"2.6.3","table":1,"marks":["cmb3m"],"price":"15.90"},
-  {"code":"AC62140100","en":"ZOVASTIN TABLETS 10/10MG","zh":"脂優解錠10/10 毫克","ingredient":"ATORVASTATIN CALCIUM TRIHYDRATE 10.85 MG+EZETIMIBE 10 MG","generic":"atorvastatin + ezetimibe","spec":"錠劑","atc":"C10BA05","chapter":"2.6.3","table":1,"marks":["cmb3m"],"price":"15.20"},
-  {"code":"AC62139100","en":"ZOVASTIN TABLETS 10/20MG","zh":"脂優解錠10/20 毫克","ingredient":"ATORVASTATIN CALCIUM TRIHYDRATE 21.7 MG+EZETIMIBE 10 MG","generic":"atorvastatin + ezetimibe","spec":"錠劑","atc":"C10BA05","chapter":"2.6.3","table":1,"marks":["cmb3m"],"price":"15.90"},
+  {"code":"AC62140100","en":"ZOVASTIN TABLETS 10/10MG","zh":"脂優解錠10/10 毫克","ingredient":"ATORVASTATIN CALCIUM TRIHYDRATE 10.85 MG+EZETIMIBE 10 MG","generic":"atorvastatin + ezetimibe","spec":"錠劑","atc":"C10BA05","chapter":"2.6.3","table":1,"marks":["ann1"],"price":"15.20"},
+  {"code":"AC62139100","en":"ZOVASTIN TABLETS 10/20MG","zh":"脂優解錠10/20 毫克","ingredient":"ATORVASTATIN CALCIUM TRIHYDRATE 21.7 MG+EZETIMIBE 10 MG","generic":"atorvastatin + ezetimibe","spec":"錠劑","atc":"C10BA05","chapter":"2.6.3","table":1,"marks":["ann1"],"price":"15.90"},
   {"code":"YC00018209","en":"\"Amgen\" Repatha Solution for Injection","zh":"\"安進\"瑞百安注射液","ingredient":"Evolocumab 140 MG/ML","generic":"evolocumab","spec":"1 ML 注射液","atc":"C10AX13","chapter":"2.6.4、2.6.4.1、2.6.4.2","table":1,"marks":["pcsk9"],"price":"6654.00"},
   {"code":"KC01033209","en":"Repatha Solution for Injection","zh":"瑞百安注射液","ingredient":"Evolocumab 140 MG/ML","generic":"evolocumab","spec":"1 ML 注射液","atc":"C10AX13","chapter":"2.6.4、2.6.4.1、2.6.4.2","table":1,"marks":["pcsk9"],"price":"4434.00"},
   {"code":"AC61091100","en":"Ezeler Tablets 10mg","zh":"抑脂樂錠10毫克","ingredient":"EZETIMIBE 10 MG","generic":"ezetimibe","spec":"錠劑","atc":"C10AX09","chapter":"2.6.2","table":1,"marks":["ann1"],"price":"6.20"},
@@ -76,7 +76,7 @@ export const DRUG_LIST = {
   {"code":"BC28630100","en":"EZITIN (Ezetimibe Tablets 10 mg)","zh":"宜脂亭錠10毫克","ingredient":"EZETIMIBE 10 MG","generic":"ezetimibe","spec":"錠劑","atc":"C10AX09","chapter":"2.6.2","table":1,"marks":["ann1"],"price":"6.20"},
   {"code":"BC28252100","en":"EZTA 10 (Ezetimibe Tablets 10mg)","zh":"怡脂泰錠10毫克","ingredient":"EZETIMIBE 10 MG","generic":"ezetimibe","spec":"錠劑","atc":"C10AX09","chapter":"2.6.2","table":1,"marks":["eze3m"],"price":"6.70"},
   {"code":"BC27311100","en":"Ezzicad (Ezetimibe) 10mg Tablets","zh":"易吉妥錠10毫克","ingredient":"EZETIMIBE 10 MG","generic":"ezetimibe","spec":"錠劑","atc":"C10AX09","chapter":"2.6.2","table":1,"marks":["eze3m"],"price":"6.70"},
-  {"code":"BC28884100","en":"LIVAZEBE COMBINATION TABLETS HD (FOR 4MG)","zh":"力沛加複方錠4/10毫克","ingredient":"PITAVASTATIN CALCIUM 4 MG+EZETIMIBE 10 MG","generic":"ezetimibe + pitavastatin","spec":"著衣錠","atc":"C10BA13","chapter":"","table":1,"marks":["cmb3m","noChapter"],"price":"12.20"},
+  {"code":"BC28884100","en":"LIVAZEBE COMBINATION TABLETS HD (FOR 4MG)","zh":"力沛加複方錠4/10毫克","ingredient":"PITAVASTATIN CALCIUM 4 MG+EZETIMIBE 10 MG","generic":"ezetimibe + pitavastatin","spec":"著衣錠","atc":"C10BA13","chapter":"","table":1,"marks":["ann1","noChapter"],"price":"12.20"},
   {"code":"AC61165100","en":"Tonvasca Capsules 2/10 mg","zh":"同抑脂膠囊2/10毫克","ingredient":"PITAVASTATIN CALCIUM 2 MG+EZETIMIBE 10 MG","generic":"ezetimibe + pitavastatin","spec":"膠囊劑","atc":"C10BA","chapter":"2.6.3","table":1,"marks":["ann1"],"price":"15.60"},
   {"code":"BC28181100","en":"Cretrol Tab. 10/10 mg","zh":"脂瑞妥錠10/10毫克","ingredient":"ROSUVASTATIN CALCIUM 10.4 MG+EZETIMIBE 10 MG","generic":"ezetimibe + rosuvastatin","spec":"著衣錠","atc":"C10BA06","chapter":"2.6.3","table":1,"marks":["cmb3m"],"price":"10.90"},
   {"code":"BC28182100","en":"Cretrol Tab. 10/20 mg","zh":"脂瑞妥錠10/20毫克","ingredient":"ROSUVASTATIN CALCIUM 20.8 MG+EZETIMIBE 10 MG","generic":"ezetimibe + rosuvastatin","spec":"著衣錠","atc":"C10BA06","chapter":"2.6.3","table":1,"marks":["cmb3m"],"price":"10.90"},
@@ -98,8 +98,8 @@ export const DRUG_LIST = {
   {"code":"AC60175100","en":"Lavitol Film Coated Tablets 2mg","zh":"好脂定膜衣錠2毫克","ingredient":"PITAVASTATIN CALCIUM 2 MG","generic":"pitavastatin","spec":"膜衣錠","atc":"C10AA08","chapter":"2.6.1","table":1,"marks":["ann1"],"price":"8.30"},
   {"code":"AC60290100","en":"Lavitol Film Coated Tablets 4mg","zh":"好脂定膜衣錠4毫克","ingredient":"PITAVASTATIN CALCIUM 4 MG","generic":"pitavastatin","spec":"膜衣錠","atc":"C10AA08","chapter":"2.6.1","table":2,"marks":["t2"],"price":"10.30"},
   {"code":"BC28020100","en":"LIPOZOL Tablets 2mg","zh":"力破脂膜衣錠2毫克","ingredient":"PITAVASTATIN CALCIUM 2 MG","generic":"pitavastatin","spec":"膜衣錠","atc":"C10AA08","chapter":"2.6.1","table":1,"marks":["ann1"],"price":"8.20"},
-  {"code":"BC27002100","en":"LIVALO OD Tablets 2mg","zh":"力清之口溶錠2毫克","ingredient":"PITAVASTATIN CALCIUM 2 MG","generic":"pitavastatin","spec":"口溶錠","atc":"C10AA08","chapter":"2.6.1","table":2,"marks":["t2"],"price":"10.20"},
-  {"code":"BC25350100","en":"LIVALO Tablets 2mg","zh":"力清之膜衣錠2毫克","ingredient":"PITAVASTATIN CALCIUM 2 MG","generic":"pitavastatin","spec":"膜衣錠","atc":"C10AA08","chapter":"2.6.1","table":2,"marks":["t2"],"price":"10.20"},
+  {"code":"BC27002100","en":"LIVALO OD Tablets 2mg","zh":"力清之口溶錠2毫克","ingredient":"PITAVASTATIN CALCIUM 2 MG","generic":"pitavastatin","spec":"口溶錠","atc":"C10AA08","chapter":"2.6.1","table":1,"marks":["ann1"],"price":"10.20"},
+  {"code":"BC25350100","en":"LIVALO Tablets 2mg","zh":"力清之膜衣錠2毫克","ingredient":"PITAVASTATIN CALCIUM 2 MG","generic":"pitavastatin","spec":"膜衣錠","atc":"C10AA08","chapter":"2.6.1","table":1,"marks":["ann1"],"price":"10.20"},
   {"code":"AC61795100","en":"Pistatin F.C. Tablets 2mg","zh":"必脂坦膜衣錠2毫克","ingredient":"PITAVASTATIN CALCIUM 2 MG","generic":"pitavastatin","spec":"膜衣錠","atc":"C10AA08","chapter":"2.6.1","table":2,"marks":["t2"],"price":"9.00"},
   {"code":"AC59193100","en":"Pitanxo F.C. Tablets 2mg","zh":"庇脂清膜衣錠2毫克","ingredient":"PITAVASTATIN CALCIUM 2 MG","generic":"pitavastatin","spec":"膜衣錠","atc":"C10AA08","chapter":"2.6.1","table":2,"marks":["t2"],"price":"9.00"},
   {"code":"AC59192100","en":"Pitanxo F.C. Tablets 4mg","zh":"庇脂清膜衣錠4毫克","ingredient":"PITAVASTATIN CALCIUM 4 MG","generic":"pitavastatin","spec":"膜衣錠","atc":"C10AA08","chapter":"2.6.1","table":2,"marks":["t2"],"price":"10.50"},
@@ -204,5 +204,5 @@ export const DRUG_LIST = {
   unclassified: [
 
   ],
-  crossCheck: {"listedNotValid":[],"chapterBlank":["BC28884100（cmb3m）","AC59887100（t2）","AC60836100（t2）","BC24391100（t2）","BC24392100（t2）","AC57216100（ann1）","BC26169100（t2）"],"chapterVsList":[],"atcMismatch":[]},
+  crossCheck: {"listedNotValid":[],"chapterBlank":["BC28884100（ann1）","AC59887100（t2）","AC60836100（t2）","BC24391100（t2）","BC24392100（t2）","AC57216100（ann1）","BC26169100（t2）"],"chapterVsList":[],"atcMismatch":[]},
 };

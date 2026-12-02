@@ -124,7 +124,7 @@ function codeTable(a, codes) {
 function articlesPage() {
   const top = sec();
   top.append(el('h2', '', TOP_HEADING),
-    el('p', 'hint', '條文逐字轉錄自健保署完整給付規定（115/10/22 更新版）；表一、表二、降三酸甘油酯表依原表欄位重排，品項清單可展開。正式內容以健保署公告為準。'));
+    el('p', 'hint', '條文逐字轉錄自健保署完整給付規定（115/10/22 更新版），並套用 115/12/1 修訂（健保審字第1150672925號 附件2：沿革加註、刪除 6 個品項）；表一、表二、降三酸甘油酯表依原表欄位重排，品項清單可展開。正式內容以健保署公告為準。'));
   const nav = el('p');
   for (const a of ARTICLES) {
     const l = el('a', '', a.id);

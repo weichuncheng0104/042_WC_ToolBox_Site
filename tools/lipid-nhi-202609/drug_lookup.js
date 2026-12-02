@@ -9,7 +9,7 @@ export const CATEGORY_INFO = {
   eze3m: { label: '2.6.2 清單品項：需經 statin 單一治療 3 個月未達治療目標，始得併用', field: 'eze_listed', value: 'yes' },
   cmb3m: { label: '2.6.3 清單品項：需經 statin 單一治療 3 個月未達治療目標，始得使用', field: 'cmb_listed', value: 'yes' },
 };
-// 公告附件1（115/9/1 擴增給付範圍）品項：依其「適用通則及 2.6.x 規定」，且不在 2.6 列舉清單內
+// 公告附件1（115/9/1、115/12/1 擴增給付範圍）品項：依其「適用通則及 2.6.x 規定」，且不在 2.6 列舉清單內
 export const ANN1_INFO = {
   '2.6.1': { label: '公告附件1 擴增給付範圍品項，適用 2.6.1：不在總則所列清單內，適用表一', field: 'table_choice', value: 'no' },
   '2.6.2': { label: '公告附件1 擴增給付範圍品項，適用 2.6.2：不在 2.6.2 清單內，為一般品項（statin 單一治療 6–8 週路徑）', field: 'eze_listed', value: 'no' },

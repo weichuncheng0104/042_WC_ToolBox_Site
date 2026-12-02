@@ -1,14 +1,17 @@
 // 健保降血脂藥物評估引擎（lipid-nhi-202609）
 // 純函式：evaluate(病人條件物件) → 結果物件。無 DOM、無副作用、無外部請求。
 // 只實作 spec/lipid-nhi-202609/rules.md；每個輸出項目帶規則 ID（ruleId）與出處（cite）。
-// 出處代號：F＝完整給付規定1151022.pdf（115/10/22 版）頁碼。
+// 出處代號：F＝完整給付規定1151022.pdf（115/10/22 版）頁碼；2.6.1 表二清單、2.6.3 清單另依 115/12/1 修訂（健保審字第1150672925號 附件2）。
 
 export const META = {
   toolId: 'lipid-nhi-202609',
   regulation: '全民健康保險藥品給付規定 2.6 降血脂藥物（2.6.1–2.6.4）＋附表二-D',
-  effective: '115/9/1 生效',
-  snapshot: '依 115/10/22 版完整給付規定',
+  effective: '115/12/1 生效',
+  snapshot: '依 115/10/22 版完整給付規定及 115/12/1 修訂（健保審字第1150672925號）',
 };
+// 115/12/1 修訂對照表（附件2）：2.6.1 總則表二清單 p.1–6、2.6.3 第2款清單 p.6
+const REV_1151201 = '115/12/1 修訂：健保審字第1150672925號 附件2';
+const SCOPE_CITE = `F p.33 2.6.1 總則；${REV_1151201} p.1`;
 
 // ── 暫定裁定（provisional）：user 上線前一次確認；改判只改這裡（見 spec/lipid-nhi-202609/decisions.md）──
 export const DECISIONS = {
@@ -372,9 +375,9 @@ function evalTable2(x) {
   return out;
 }
 
-// ── 2.6.2 ezetimibe、2.6.3 複方（F p.41）──
+// ── 2.6.2 ezetimibe、2.6.3 複方（F p.41；2.6.3 清單 115/12/1 刪 Zovastin 10/10、10/20、Livazebe HD：健保審字第1150672925號 附件2 p.6）──
 const EZE_LIST = 'AC60610100 Ezetity、BC27311100 Ezzicad、BC28252100 Ezta 10、BC26552100 Ezetimibe Sandoz';
-const CMB_LIST = 'AC59251100 Agitin 10/20、AC60402100 Sacure 10/20、BC28502100 Ezta-SM 10+20、AC62052100 Zoliton 10/20、AC62053100 Zoliton 10/10、AC62140100 Zovastin 10/10、AC62139100 Zovastin 10/20、BC28181100 Cretrol 10/10、BC28182100 Cretrol 10/20、BC28884100 Livazebe HD';
+const CMB_LIST = 'AC59251100 Agitin 10/20、AC60402100 Sacure 10/20、BC28502100 Ezta-SM 10+20、AC62052100 Zoliton 10/20、AC62053100 Zoliton 10/10、BC28181100 Cretrol 10/10、BC28182100 Cretrol 10/20';
 
 // 結論的決定性理由：最後一項，略過附註與提示（Q16、3 個月勾選提示、S33-HINT、S33-ALT）；摘要與加藥區共用（S33 Y1）
 const NOTE_IDS = ['Q16', 'MONO-3M-HINT', 'S33-HINT', 'S33-ALT'];
@@ -527,7 +530,7 @@ function evalCombo(x, ctx) {
     items.push(item('CMB-NOINTOL', '2.6.3 無「statin 不耐受」給付路徑（與 2.6.2 不同）；不耐受者無複方給付路徑。', cite));
     return { status: 'not_eligible', items };
   }
-  const p = monoPath(x, ctx, { listed: x.cmb_listed, ruleB: 'CMB-B', ruleList: 'CMB-B-LIST', list: CMB_LIST, cite: `${cite} 第2款`, drugWord: '得使用本類複方' });
+  const p = monoPath(x, ctx, { listed: x.cmb_listed, ruleB: 'CMB-B', ruleList: 'CMB-B-LIST', list: CMB_LIST, cite: `${cite} 第2款；${REV_1151201} p.6`, drugWord: '得使用本類複方' });
   if (ctx.addon && p.status === 'eligible') p.items.push(S33_HINT(`${cite} 第2款`));
   return { status: p.status, items: [...items, ...p.items] };
 }
@@ -716,9 +719,9 @@ export function evaluate(raw = {}, { mode = 'standard' } = {}) {
   const table2 = useT2 ? evalTable2(x) : null;
 
   const scope = [];
-  if (x.table_choice === 'yes') scope.push(item('SCOPE-02', '使用 2.6.1 總則所列表二品項：不適用表一，僅適用表二。', 'F p.33 2.6.1 總則'));
-  else if (x.table_choice === 'unsure') scope.push(item('SCOPE-01/02', '品項不確定：表一、表二結果並列；適用哪張表取決於處方品項（Q3）。', 'F p.33 2.6.1 總則'));
-  else scope.push(item('SCOPE-01', '降膽固醇藥物（非表二清單品項）適用表一。', 'F p.33 2.6.1 總則'));
+  if (x.table_choice === 'yes') scope.push(item('SCOPE-02', '使用 2.6.1 總則所列表二品項：不適用表一，僅適用表二。', SCOPE_CITE));
+  else if (x.table_choice === 'unsure') scope.push(item('SCOPE-01/02', '品項不確定：表一、表二結果並列；適用哪張表取決於處方品項（Q3）。', SCOPE_CITE));
+  else scope.push(item('SCOPE-01', '降膽固醇藥物（非表二清單品項）適用表一。', SCOPE_CITE));
 
   // ezetimibe／複方的「治療目標」與起始條件來源（Q10、Q12）：表二品項用表二，否則用表一
   const src = table1 || table2;

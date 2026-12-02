@@ -3,7 +3,7 @@
 import { RECENT_LIPID_NOTE, firstC10Text, basisLine, manualLine, ldlLine, sourceLabel } from './nhi_import_rules.js';
 import { round2, decisiveItem, addonReasons } from './engine.js';
 
-const HEADER = '[NHI lipid criteria 2.6 (eff. 2026/09/01)]';
+const HEADER = '[NHI lipid criteria 2.6 (eff. 2026/12/01)]';
 
 // 勾選條件 → 縮寫；子項只在主項勾選時列在括號內（與引擎判定一致）
 const COND = {
