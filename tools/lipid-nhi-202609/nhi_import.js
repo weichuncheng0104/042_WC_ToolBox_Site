@@ -5,6 +5,8 @@
 
 export const SCHEMA = 'nhi-harvest/3';
 export const MAX_KNOWN_VERSION = 7;
+// P1（plan §2.5）：032 簡版書籤（capture_scope: "lite"）只點部分頁籤；不列舉來源頁籤（起始頁可能是簡版外頁籤）
+export const LITE_HINT = '此檔為簡版，診斷依本檔實際擷取的資料帶入，可能不完整，請確認未勾項目';
 
 export const ERR = {
   notJson: '檔案不是有效的 JSON。',
@@ -99,7 +101,8 @@ export function parseBundle(b) {
 
   const warnings = [];
   const v = versionNo(b.harvester_version);
-  if (v !== null && v > MAX_KNOWN_VERSION) warnings.push(`書籤版本 v${v} 較新；本工具依 v5–v7 設計，帶入結果請特別核對。`);
+  if (v !== null && v > MAX_KNOWN_VERSION) warnings.push(`書籤版本 ${str(b.harvester_version)} 較新；本工具依 v5–v7 設計，帶入結果請特別核對。`);
+  if (b.capture_scope === 'lite') warnings.push(LITE_HINT);
 
   const out = { ok: true, warnings, ref, ...sexAge(b.tabs, ref), labs: [], drugs: [], dx: [], procs: [], counts: { rows: 0, dupRows: 0, badDates: 0 } };
   const seen = new Set();
