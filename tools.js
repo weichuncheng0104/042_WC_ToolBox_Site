@@ -72,7 +72,7 @@ export const TOOLS = [
     officialUrl: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7393611/',
     status: '上線',
     lastUpdate: '2026-12-09',
-    version: 7, // 流水版號：每次上線 +1（owner 2026-11-16；起算＝先前 5 個 lastUpdate）；與 api RULES_VERSION 一致（測試擋）
+    version: 8, // 流水版號：每次上線 +1（owner 2026-11-16；起算＝先前 5 個 lastUpdate）；與 api RULES_VERSION 一致（測試擋）
   },
   {
     no: 5,
