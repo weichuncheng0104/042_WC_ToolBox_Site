@@ -5,13 +5,13 @@ import { renderPendingNotice } from '../../common/pending.js';
 import { lookupDrug, infoOf, NOT_FOUND_TEXT, COVERAGE_NOTE } from './drug_lookup.js';
 import { intensitySection } from './ref_views.js';
 
-const tool = TOOLS.find((t) => t.id === 'lipid-nhi-202609');
+const tool = TOOLS.find((t) => t.id === 'lipid-nhi-202612');
 renderHeader('../../');
 const back = document.createElement('a');
 back.href = 'index.html';
 back.textContent = '← 返回評估工具';
 document.querySelector('.site-header .title').before(back);
-renderFooter({ regulation: tool.regulation, officialUrl: tool.officialUrl, lastUpdate: tool.lastUpdate, version: versionText(tool) });
+renderFooter({ regulation: tool.regulation, officialUrl: tool.officialUrl, officialLinks: tool.officialLinks, lastUpdate: tool.lastUpdate, version: versionText(tool) });
 renderPendingNotice(tool);
 
 const $ = (id) => document.getElementById(id);

@@ -3,6 +3,8 @@
 // 外部工具（type: 'external'）：只登錄 url（https 絕對網址、不帶參數），程式在各自 project；另開分頁。可選 badge：接在「另開網站」後的額外提示。
 // 託管工具（type: 'hosted'）：程式在本 repo website/<path>，但部署在他站（Vercel）；目錄頁連 url（另開分頁、標 badge），
 //   sync 不複製該資料夾、改在 B 產生轉址頁。regulation／officialUrl／lastUpdate 照站內工具登錄（託管頁讀本表渲染頁尾）。
+// 舊版工具（type: 'legacy'）：已由新 tool-id 取代、下架（owner 2026-12-09：卡片 6 取代卡片 1）。目錄頁不顯示；sync 不複製該資料夾，
+//   改在 B 舊路徑（index.html 與 pages）產生轉址頁到 replacedBy 工具的同名頁。保留 no（永不重用）、lastUpdate、version 作歷史（docs/history.md）。
 // newTab：站內工具在目錄頁另開新分頁（true 時工具頁 renderHeader 傳 closeOnHome，「返回主頁」關閉分頁）。
 // no：卡片編號（首頁以數字徽章顯示）。固定不變，不隨排序或增刪改變；新工具取下一個號碼，編號永不重用。
 // lastUpdate：站內工具最後一次上線更新日（YYYY-MM-DD，本機日期）；首頁卡片與工具各頁 footer 顯示「last_update：…」。
@@ -16,18 +18,23 @@ export const OFFICIAL_URL = 'https://www.nhi.gov.tw/ch/cp-20300-7968a-3258-1.htm
 
 export const TOOLS = [
   {
-    no: 1,
-    id: 'lipid-nhi-202609',
+    no: 6,
+    id: 'lipid-nhi-202612',
     name: '健保降血脂藥物評估工具',
-    description: '依健保藥品給付規定 2.6.1–2.6.4，評估降血脂藥物給付與 LDL-C 治療目標。',
-    path: 'tools/lipid-nhi-202609/',
-    regulation: '健保藥品給付規定 2.6.1–2.6.4，115/12/1 生效（依 115/10/22 版完整給付規定及 115/12/1 修訂，健保審字第1150672925號）',
+    description: '依健保藥品給付規定 2.6.1–2.6.4（含 2.6.4.3 Inclisiran），評估降血脂藥物給付與 LDL-C 治療目標。',
+    path: 'tools/lipid-nhi-202612/',
+    regulation: '健保藥品給付規定 2.6.1–2.6.4，115/12/1 生效（依 115/10/22 版完整給付規定、115/12/1 修訂（健保審字第1150672925號）及 2.6.4.3 Inclisiran 條文（115/12/1；公告字號待補））',
     officialUrl: OFFICIAL_URL,
+    // 頁尾加 115/12/1 條文原文（spec lipid-nhi-202612 UI-INC-5；Source_Info/lipid-nhi-202612/nhi/SOURCES.md G、H）
+    officialLinks: [
+      { label: '2.6.4.3 Inclisiran（115/12/1）', url: 'https://info.nhi.gov.tw/api/INAE3000/INAE3000S01/getPDF?DurgFileName=2.6.4.3._20261201.pdf' },
+      { label: '2.6.4 PCSK9 血脂調節劑全節與附表二-D（115/12/1）', url: 'https://info.nhi.gov.tw/api/INAE3000/INAE3000S01/getPDF?DurgFileName=2.6.4._20261201.pdf' },
+    ],
     status: '上線', // 首頁不渲染狀態標籤
-    newTab: true, // 目錄頁另開新分頁；工具頁「返回主頁」關閉本分頁（owner 2026-11-26，S33）
+    newTab: true, // 目錄頁另開新分頁；工具頁「返回主頁」關閉本分頁（沿用卡片 1，owner 2026-11-26，S33）
     lastUpdate: '2026-12-09',
-    version: 14, // 流水版號：每次上線 +1（owner 2026-11-16；起算＝先前 7 個 lastUpdate：10-31、11-02、11-04、11-05、11-06、11-08、11-12；v8 11-16；v11 12-02 上線 115/12/1 生效版；v12 12-02 P1 簡版書籤提示；v13 12-09 inclisiran 2.6.4.3 過渡提示；v14 12-09 用藥品項 2026-11-28 版）
-    pages: ['drugs.html', 'drug_list.html', 'table1.html', 'table2.html', 'statin_intensity.html', 'list_262.html', 'list_263.html', 'articles.html'], // 工具資料夾內的其他頁（查可用藥物、完整藥物清單、表一／表二／強度專用頁、2.6.2／2.6.3 清單品項頁、2.6 全文頁）
+    version: 1, // 流水版號：每次上線 +1；卡片 6 取代卡片 1（lipid-nhi-202609 v14），自 v1 起算
+    pages: ['drugs.html', 'drug_list.html', 'table1.html', 'table2.html', 'statin_intensity.html', 'list_262.html', 'list_263.html', 'articles.html'], // 工具資料夾內的其他頁（沿用卡片 1）
     pending: [
       {
         docNo: '健保審字第1150672925號',
@@ -40,6 +47,18 @@ export const TOOLS = [
         status: 'deployed',
       },
     ],
+  },
+  {
+    no: 1,
+    id: 'lipid-nhi-202609',
+    type: 'legacy',
+    name: '健保降血脂藥物評估工具（舊版）',
+    path: 'tools/lipid-nhi-202609/',
+    replacedBy: 'lipid-nhi-202612', // owner 2026-12-09：「Card6上架時取代Card1，Card1變成legacy並且記入這個project的history裡」
+    retired: '2026-12-09',
+    lastUpdate: '2026-12-09',
+    version: 14, // 最後一版 v14（git tag card1-legacy-v14）
+    pages: ['drugs.html', 'drug_list.html', 'table1.html', 'table2.html', 'statin_intensity.html', 'list_262.html', 'list_263.html', 'articles.html'], // B 舊路徑逐頁轉址
   },
   {
     no: 2,

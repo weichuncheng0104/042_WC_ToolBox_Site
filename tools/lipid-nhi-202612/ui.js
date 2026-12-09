@@ -11,10 +11,10 @@ import { readFields, resetFields, syncMeno, syncDisabled, displayValue, changedF
 import { importedData, medsBlock, basisBlock, manualBlock } from './nhi_meds_view.js';
 import { importBasis, importContext, RECENT_LIPID_NOTE, sourceLabel } from './nhi_import_rules.js';
 
-const tool = TOOLS.find((t) => t.id === 'lipid-nhi-202609');
+const tool = TOOLS.find((t) => t.id === 'lipid-nhi-202612');
 document.getElementById('tool-name').textContent = tool.name;
 renderHeader('../../', { closeOnHome: true });
-renderFooter({ regulation: tool.regulation, officialUrl: tool.officialUrl, lastUpdate: tool.lastUpdate, version: versionText(tool) });
+renderFooter({ regulation: tool.regulation, officialUrl: tool.officialUrl, officialLinks: tool.officialLinks, lastUpdate: tool.lastUpdate, version: versionText(tool) });
 renderPendingNotice(tool);
 
 const form = document.getElementById('f');
@@ -80,7 +80,6 @@ function line(it) {
   const li = el('li', it.emphasis ? 'emph' : '');
   if (it.auto) li.append(el('span', 'tag-auto', '自動判定'), ' ');
   li.append(it.text);
-  if (it.url) { const a = el('a', '', '健保署原文（新分頁）'); a.href = it.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.append(' ', a); }
   if (it.missingSource) li.append(' ', el('span', 'tag-gap', '原文缺口'));
   li.append(el('span', 'cite', `〔${it.ruleId}｜${it.cite}〕`));
   if (it.reference === 'statin_intensity') li.append(' ', el('span', 'hint', 'statin 強度參考表（非健保定義）。'));
@@ -271,7 +270,7 @@ function render(r) {
     b.append(list([...r.tg.notes, ...r.tg.followUp]));
   }
 
-  out.append(el('p', 'meta', `${r.meta.regulation}｜${r.meta.effective}｜${r.meta.snapshot}。出處 F＝健保署完整給付規定 PDF 頁碼。`));
+  out.append(el('p', 'meta', `${r.meta.regulation}｜${r.meta.effective}｜${r.meta.snapshot}。出處 F＝健保署完整給付規定 PDF 頁碼；G＝2.6.4.3 條文 PDF（115/12/1，含附表二-D）頁碼。`));
   renderChart(r, basis);
   linkRefs(out);
   out.scrollIntoView({ behavior: 'smooth', block: 'start' });

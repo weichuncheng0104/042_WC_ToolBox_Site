@@ -11,9 +11,9 @@ import { ARTICLES, LIST_REF, TOP_HEADING } from './articles.js';
 import { articleBlocks } from './articles_view.js';
 import { REFS, installRefPopup } from './ref_links.js';
 
-const tool = TOOLS.find((t) => t.id === 'lipid-nhi-202609');
+const tool = TOOLS.find((t) => t.id === 'lipid-nhi-202612');
 renderHeader('../../');
-renderFooter({ regulation: tool.regulation, officialUrl: tool.officialUrl, lastUpdate: tool.lastUpdate, version: versionText(tool) });
+renderFooter({ regulation: tool.regulation, officialUrl: tool.officialUrl, officialLinks: tool.officialLinks, lastUpdate: tool.lastUpdate, version: versionText(tool) });
 renderPendingNotice(tool);
 
 const main = document.querySelector('main');

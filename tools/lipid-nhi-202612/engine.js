@@ -1,13 +1,13 @@
-// 健保降血脂藥物評估引擎（lipid-nhi-202609）
+// 健保降血脂藥物評估引擎（lipid-nhi-202612）
 // 純函式：evaluate(病人條件物件) → 結果物件。無 DOM、無副作用、無外部請求。
-// 只實作 spec/lipid-nhi-202609/rules.md；每個輸出項目帶規則 ID（ruleId）與出處（cite）。
+// 只實作 spec/lipid-nhi-202609/rules.md＋spec/lipid-nhi-202612/rules.md（差異：2.6.4.3）；每個輸出項目帶規則 ID（ruleId）與出處（cite）。
 // 出處代號：F＝完整給付規定1151022.pdf（115/10/22 版）頁碼；2.6.1 表二清單、2.6.3 清單另依 115/12/1 修訂（健保審字第1150672925號 附件2）。
 
 export const META = {
-  toolId: 'lipid-nhi-202609',
+  toolId: 'lipid-nhi-202612',
   regulation: '全民健康保險藥品給付規定 2.6 降血脂藥物（2.6.1–2.6.4）＋附表二-D',
   effective: '115/12/1 生效',
-  snapshot: '依 115/10/22 版完整給付規定及 115/12/1 修訂（健保審字第1150672925號）',
+  snapshot: '依 115/10/22 版完整給付規定、115/12/1 修訂（健保審字第1150672925號）及 2.6.4.3 Inclisiran 條文（115/12/1；公告字號待補）',
 };
 // 115/12/1 修訂對照表（附件2）：2.6.1 總則表二清單 p.1–6、2.6.3 第2款清單 p.6
 const REV_1151201 = '115/12/1 修訂：健保審字第1150672925號 附件2';
@@ -535,7 +535,7 @@ function evalCombo(x, ctx) {
   return { status: p.status, items: [...items, ...p.items] };
 }
 
-// ── 2.6.4 PCSK9（F p.42–43）＋附表二-D（F p.277–278）──
+// ── 2.6.4 PCSK9（F p.42–43；2.6.4.3＝G p.1）＋附表二-D 115/12/1 修訂版（G p.2–4；spec lipid-nhi-202612 §10.3）──
 const EVENT_LABEL = { mi: '心肌梗塞', revasc: '冠狀動脈或其他動脈血管再通術', stroke: '動脈硬化相關之缺血性腦中風' };
 // 區 2／3 中屬 PCSK9 事件範圍的勾選（F1 提醒用；子項只在主項勾選時算，與 classify() 一致）
 const PCSK9_EVT_CHECKS = [
@@ -544,13 +544,13 @@ const PCSK9_EVT_CHECKS = [
   { sec: 3, label: '接受血管再通術（心導管介入治療或外科冠狀動脈繞道手術）', on: (x) => x.revasc_pci_or_cabg },
   { sec: 3, label: '缺血性中風／短暫性腦缺血發作＋合併動脈硬化相關疾病或病史', on: (x) => x.stroke_tia && x.athero_related },
 ];
-const A2D_LDL = item('A2D-LDL', '申請時檢附 LDL-C 報告：首次申請附申請前一年內所有 LDL-C 之報告；再次申請附首次使用 PCSK9 調節劑治療前之 LDL-C 報告及前次治療期間所有 LDL-C 之報告。', 'F p.278 附表二-D 3.3、3.4');
+const A2D_LDL = item('A2D-LDL', '申請時檢附 LDL-C 報告：首次申請附申請前一年內所有 LDL-C 之報告；再次申請附首次使用 PCSK9 調節劑治療前之 LDL-C 報告及前次治療期間所有 LDL-C 之報告。', 'G p.3–4 附表二-D 備註3、4');
 
 function maceCheck(x, ids) {
   // ids: { evt, I, II } 規則 ID；回傳 { status, items }
   const cite = ids.cite;
   const items = [];
-  const a2d31 = `${ids.evtCite}；F p.277 附表二-D 3.1`;
+  const a2d31 = `${ids.evtCite}；G p.2 附表二-D 3.1`;
   if (!EVENT_LABEL[x.major_cv_event]) {
     // 只陳述「未選擇」，不斷言病人沒發生事件（S8 F1）
     items.push(item(ids.evt, '第 8 區未選擇重大心血管事件（PCSK9 適用範圍：心肌梗塞、血管再通術、動脈硬化相關缺血性中風）→ 本路徑未評估。附表二-D 3.1 只列這三項；TIA、未合併心肌梗塞之急性冠心症、單純影像狹窄不在其列。', a2d31));
@@ -579,7 +579,8 @@ function maceCheck(x, ids) {
   if (!pathII) items.push(item(ids.evt, `${EVENT_LABEL[x.major_cv_event]}後一年內已開始使用最大耐受劑量 statin（Q14）。`, a2d31));
   const cur = x.ldl_current;
   if (cur === null) {
-    items.push(item(ids.I, '需「目前 LDL-C」（治療中）才能判定「LDL-C 仍高於100 mg/dL」。', cite));
+    // 路徑 II（禁忌症／不耐受）缺值時掛路徑 II 的規則 ID 與出處（Codex r1，lipid-nhi-202612）
+    items.push(item(pathII ? ids.II : ids.I, '需「目前 LDL-C」（治療中）才能判定「LDL-C 仍高於100 mg/dL」。', pathII ? ids.IICite : cite));
     return { status: 'undetermined', items };
   }
   const ldlOk = cur > 100;
@@ -591,9 +592,9 @@ function maceCheck(x, ids) {
     items.push(item(ids.II, `對 statin 有禁忌症或確診不耐受，經其他降血脂藥物（至少需有 ezetimibe 10 mg）持續治療 3 個月（目前 ${x.eze_add_on_months ?? '未填'} 個月），LDL-C 仍高於 100（目前 ${cur}）→ ${ok ? '符合' : '不符合'}。`, ids.IICite));
     items.push(item('Q20', noStatin
       ? '入口句「使用最大耐受劑量 statin 之病人」：statin 禁忌症／不耐受者的最大耐受劑量可為零，本路徑不要求正在使用 statin（Q20）。總述字面另有「使用最大耐受劑量statin」，路徑 II 申請時應敘明 statin 禁忌症／不耐受理由。'
-      : `入口句「使用最大耐受劑量 statin 之病人」：本路徑仍要求最大耐受劑量 statin ≧3 個月（目前 ${x.high_or_max_statin_months ?? '未填'}）（Q20）。`, `${ids.evtCite}；F p.277 附表二-D 3.2(2)(3)`));
-    items.push(item('A2D-INTOL', '附表二-D statin 不耐受認定：嚴重橫紋肌溶解症（一種 statin 即可）；或肌肉／肝臟副作用需 Myalgia score >8 分，且確認對兩種 statin 不耐受、其一在最低有效劑量下均不耐受。禁忌症：藥物過敏、活動性肝病變（需佐證）。', 'F p.277 附表二-D 3.2(2)(3)'));
-    items.push(item('A2D-MINDOSE', '每日最低有效劑量（仿單最低劑量）：rosuvastatin 5、atorvastatin 10、pravastatin 10、lovastatin 20、fluvastatin 20、pitavastatin 1、simvastatin 5 mg；另最低有效劑量可採每週累積之最低劑量計算結果。', 'F p.278 附表二-D 備註2'));
+      : `入口句「使用最大耐受劑量 statin 之病人」：本路徑仍要求最大耐受劑量 statin ≧3 個月（目前 ${x.high_or_max_statin_months ?? '未填'}）（Q20）。`, `${ids.evtCite}；G p.2–3 附表二-D 3.2(2)(3)`));
+    items.push(item('A2D-INTOL', '附表二-D statin 不耐受認定：嚴重橫紋肌溶解症（一種 statin 即可）；或肌肉／肝臟副作用需 Myalgia score >8 分，且確認對兩種 statin 不耐受、其一在最低有效劑量下均不耐受。禁忌症：藥物過敏、活動性肝病變（需佐證）。', 'G p.2–3 附表二-D 3.2(2)(3)'));
+    items.push(item('A2D-MINDOSE', '每日最低有效劑量（仿單最低劑量）：rosuvastatin 5、atorvastatin 10、pravastatin 10、lovastatin 20、fluvastatin 20、pitavastatin 1、simvastatin 5 mg；另最低有效劑量可採每週累積之最低劑量計算結果。', 'G p.3 附表二-D 備註2'));
     return { status: ok ? 'eligible' : 'not_eligible', items };
   }
   const ok = st3 && eze3 && ldlOk;
@@ -646,6 +647,21 @@ function evalAlirocumab(x) {
   if (mace.status === 'eligible') {
     items.push(item('ALI-REV', '須經事前審查（附表二-D）；每次核准 12 個月；LDL-C 下降未達 30% 不再給付；最高每兩週 1 支；不可同時使用其他 PCSK9。', 'F p.42–43 2.6.4.2 1.、3.'));
     items.push(A2D_LDL);
+  }
+  return { status: mace.status, items, preapproval: true };
+}
+
+// 2.6.4.3 Inclisiran（如 Leqvio）（115/12/1；G p.1）。第1、2款與 2.6.4.2 逐字相同 → 同一 maceCheck（owner 2026-12-09 Q-INC-1 原樣套用）；
+// 第3款劑量、第4款不得併用只顯示（Q-INC-2）。spec lipid-nhi-202612 §10.4
+const A2D_KIND = item('A2D-KIND', '附表二-D 四、申請藥物：Praluent、Repatha 兩週限使用 1 支；Leqvio 初次第 0、第 3 個月各 1 支，其後每 6 個月 1 支。本類藥品不可同時使用，僅得擇一申請。', 'G p.4 附表二-D 四');
+function evalInclisiran(x) {
+  const mace = maceCheck(x, { evt: 'INC-EVT', I: 'INC-1', II: 'INC-2', evtCite: 'G p.1 2.6.4.3 第2款', ICite: 'G p.1 2.6.4.3 第2款(1)', IICite: 'G p.1 2.6.4.3 第2款(2)', cite: 'G p.1 2.6.4.3 第2款' });
+  const items = [item('INC-SCOPE', '限使用於發生重大心血管事件之病人（inclisiran 無同合子家族性高膽固醇血症路徑）。', 'G p.1 2.6.4.3'), ...mace.items];
+  if (mace.status === 'eligible') {
+    items.push(item('INC-REV', '須經事前審查（附表二-D）；每次核准 12 個月；再次申請須檢附評估報告，LDL-C 較開始使用前下降未達 30% 不再給付。', 'G p.1 2.6.4.3 第1款'));
+    items.push(item('INC-DOSE', '劑量：初次使用為第 0、第 3 個月各 1 支，其後每 6 個月 1 支。', 'G p.1 2.6.4.3 第3款'));
+    items.push(item('INC-NOCOMBO', '本品治療期間不得併用其他 PCSK9 血脂調節劑。', 'G p.1 2.6.4.3 第4款'));
+    items.push(A2D_LDL, A2D_KIND);
   }
   return { status: mace.status, items, preapproval: true };
 }
@@ -768,11 +784,8 @@ export function evaluate(raw = {}, { mode = 'standard' } = {}) {
   if (DECISIONS.D1_pcsk9) {
     drugs.push({ id: 'evolocumab', name: 'Evolocumab（如 Repatha）（2.6.4.1）', ...evalEvolocumab(x) });
     drugs.push({ id: 'alirocumab', name: 'Alirocumab（如 Praluent）（2.6.4.2）', ...evalAlirocumab(x) });
+    drugs.push({ id: 'inclisiran', name: 'Inclisiran（如 Leqvio）（2.6.4.3）', ...evalInclisiran(x) });
   }
-  // 過渡提示（owner 2026-12-09）：115/12/1 起有 2.6.4.3 專條，本工具正式版完成前不判定、不推測給付條件
-  drugs.push({ id: 'inclisiran', name: 'Inclisiran（如 Leqvio）（2.6.4.3）', status: 'undetermined',
-    items: [item('INC-TRANS', '115/12/1 起給付規定新增 2.6.4.3 Inclisiran（如 Leqvio）專條（限使用於發生重大心血管事件之病人，須經事前審查核准）。本工具尚未依新條文更新判定，請查健保署原文。',
-      '2.6.4.3（115/12/1）', { url: 'https://info.nhi.gov.tw/api/INAE3000/INAE3000S01/getPDF?DurgFileName=2.6.4.3._20261201.pdf' })] });
   drugs.push({ id: 'bempedoic', name: 'Bempedoic acid（ATP citrate lyase 抑制劑）', status: 'no_article',
     items: [item('NOART-2', '給付規定無專條，是否收載請查健保用藥品項。表一處方規定僅列「ATP citrate lyase 抑制劑」為可考慮的 non-statin 類別。', 'F p.37 表一處方規定；全文無 bempedoic acid 專條')] });
 

@@ -223,13 +223,13 @@ export function chartSummary(r, date, basis = null) {
   const drug = (id) => r.drugs.find((d) => d.id === id);
   if (r.addon) L.push(addonLine(r.addon), ...(r.addon.warn ? [hi3Line(r.addon)] : []), drugWhyLine('Ezetimibe (2.6.2)', drug('ezetimibe'), EZE_WHY, true), drugWhyLine('Ezetimibe/statin combo (2.6.3)', drug('combo'), CMB_WHY, true));
   else if (x.statin_mono_weeks !== null || x.ldl_current !== null || x.statin_intolerant || x.dx_hofh || x.dx_sitosterolemia) L.push(ezeLine(drug('ezetimibe')));
-  const evo = drug('evolocumab'), ali = drug('alirocumab');
+  const evo = drug('evolocumab'), ali = drug('alirocumab'), inc = drug('inclisiran');
   const pcsk9Input = EVENT[x.major_cv_event] || x.hofh_genetic || x.statin_eze_combo_months !== null || x.high_or_max_statin_months !== null || x.eze_add_on_months !== null;
   if (evo && pcsk9Input) {
-    const pre = [evo, ali].some((d) => d.status === 'eligible') ? '; pre-approval required (附表二-D)' : '';
+    const pre = [evo, ali, inc].some((d) => d.status === 'eligible') ? '; pre-approval required (附表二-D)' : '';
     // 區 8 未選事件：只註明未選，不寫「未發生事件」（S8 F1）
     const noEvt = EVENT[x.major_cv_event] ? '' : ' (MACE path: section 8 event type not selected)';
-    L.push(`PCSK9 (2.6.4): evolocumab ${ST[evo.status]}; alirocumab ${ST[ali.status]}${pre}${noEvt}`);
+    L.push(`PCSK9 (2.6.4): evolocumab ${ST[evo.status]}; alirocumab ${ST[ali.status]}; inclisiran ${ST[inc.status]}${pre}${noEvt}`); // 2.6.4.3（spec lipid-nhi-202612 UI-INC-3）
   }
   return L.join('\n');
 }

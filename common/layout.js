@@ -33,7 +33,8 @@ export function renderHeader(root, { showHome = true, closeOnHome = false } = {}
 export const versionText = (t) => (t.version ? `v${t.version} ${t.lastUpdate}` : undefined);
 
 // version：網頁版號（有傳才顯示）
-export function renderFooter({ regulation, officialUrl, lastUpdate, version, privacyNote } = {}) {
+// officialLinks（可選）：[{ label, url }]，官方公告之外的條文原文連結（例：卡片 6 的 2.6.4.3／2.6.4 PDF）
+export function renderFooter({ regulation, officialUrl, officialLinks, lastUpdate, version, privacyNote } = {}) {
   const el = document.createElement('footer');
   el.className = 'site-footer';
   const p = (text) => {
@@ -53,6 +54,17 @@ export function renderFooter({ regulation, officialUrl, lastUpdate, version, pri
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     a.textContent = officialUrl;
+    x.append(a);
+    el.append(x);
+  }
+  for (const l of officialLinks || []) {
+    const x = document.createElement('p');
+    x.append(`官方原文：${l.label} `);
+    const a = document.createElement('a');
+    a.href = l.url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = l.url;
     x.append(a);
     el.append(x);
   }

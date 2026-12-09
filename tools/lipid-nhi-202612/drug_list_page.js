@@ -7,13 +7,13 @@ import { DRUG_LIST } from './drug_list.js';
 import { sourceLine, matches, sections, zeroPriceNote } from './drug_list_view.js';
 import { drugTable } from './ref_views.js';
 
-const tool = TOOLS.find((t) => t.id === 'lipid-nhi-202609');
+const tool = TOOLS.find((t) => t.id === 'lipid-nhi-202612');
 renderHeader('../../');
 const back = document.createElement('a');
 back.href = 'index.html';
 back.textContent = '← 返回評估工具';
 document.querySelector('.site-header .title').before(back);
-renderFooter({ regulation: tool.regulation, officialUrl: tool.officialUrl, lastUpdate: tool.lastUpdate, version: versionText(tool) });
+renderFooter({ regulation: tool.regulation, officialUrl: tool.officialUrl, officialLinks: tool.officialLinks, lastUpdate: tool.lastUpdate, version: versionText(tool) });
 renderPendingNotice(tool);
 
 const $ = (id) => document.getElementById(id);

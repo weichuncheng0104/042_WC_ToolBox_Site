@@ -1,4 +1,4 @@
-/* lipid-nhi-202609 工具頁專用樣式（共用變數見 common/style.css） */
+/* lipid-nhi-202612 工具頁專用樣式（共用變數見 common/style.css） */
 .sec { background: var(--card); border: 1px solid var(--line); border-radius: 8px; margin: 0 0 .8rem; padding: .6rem 1rem .8rem; min-width: 0; }
 #q-notes { margin-top: 1rem; }
 .qlist { list-style: none; padding-left: 0; margin: .3rem 0; font-size: .9rem; }
