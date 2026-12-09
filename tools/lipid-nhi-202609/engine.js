@@ -769,8 +769,10 @@ export function evaluate(raw = {}, { mode = 'standard' } = {}) {
     drugs.push({ id: 'evolocumab', name: 'Evolocumab（如 Repatha）（2.6.4.1）', ...evalEvolocumab(x) });
     drugs.push({ id: 'alirocumab', name: 'Alirocumab（如 Praluent）（2.6.4.2）', ...evalAlirocumab(x) });
   }
-  drugs.push({ id: 'inclisiran', name: 'Inclisiran（siRNA）', status: 'no_article',
-    items: [item('NOART-1', '給付規定無專條，是否收載請查健保用藥品項。表一處方規定僅列「siRNA」為可考慮的 non-statin 類別。', 'F p.37 表一處方規定；全文無 inclisiran 專條')] });
+  // 過渡提示（owner 2026-12-09）：115/12/1 起有 2.6.4.3 專條，本工具正式版完成前不判定、不推測給付條件
+  drugs.push({ id: 'inclisiran', name: 'Inclisiran（如 Leqvio）（2.6.4.3）', status: 'undetermined',
+    items: [item('INC-TRANS', '115/12/1 起給付規定新增 2.6.4.3 Inclisiran（如 Leqvio）專條（限使用於發生重大心血管事件之病人，須經事前審查核准）。本工具尚未依新條文更新判定，請查健保署原文。',
+      '2.6.4.3（115/12/1）', { url: 'https://info.nhi.gov.tw/api/INAE3000/INAE3000S01/getPDF?DurgFileName=2.6.4.3._20261201.pdf' })] });
   drugs.push({ id: 'bempedoic', name: 'Bempedoic acid（ATP citrate lyase 抑制劑）', status: 'no_article',
     items: [item('NOART-2', '給付規定無專條，是否收載請查健保用藥品項。表一處方規定僅列「ATP citrate lyase 抑制劑」為可考慮的 non-statin 類別。', 'F p.37 表一處方規定；全文無 bempedoic acid 專條')] });
 

@@ -80,6 +80,7 @@ function line(it) {
   const li = el('li', it.emphasis ? 'emph' : '');
   if (it.auto) li.append(el('span', 'tag-auto', '自動判定'), ' ');
   li.append(it.text);
+  if (it.url) { const a = el('a', '', '健保署原文（新分頁）'); a.href = it.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.append(' ', a); }
   if (it.missingSource) li.append(' ', el('span', 'tag-gap', '原文缺口'));
   li.append(el('span', 'cite', `〔${it.ruleId}｜${it.cite}〕`));
   if (it.reference === 'statin_intensity') li.append(' ', el('span', 'hint', 'statin 強度參考表（非健保定義）。'));

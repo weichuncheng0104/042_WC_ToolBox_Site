@@ -25,8 +25,8 @@ export const TOOLS = [
     officialUrl: OFFICIAL_URL,
     status: '上線', // 首頁不渲染狀態標籤
     newTab: true, // 目錄頁另開新分頁；工具頁「返回主頁」關閉本分頁（owner 2026-11-26，S33）
-    lastUpdate: '2026-12-02',
-    version: 12, // 流水版號：每次上線 +1（owner 2026-11-16；起算＝先前 7 個 lastUpdate：10-31、11-02、11-04、11-05、11-06、11-08、11-12；v8 11-16；v11 12-02 上線 115/12/1 生效版；v12 12-02 P1 簡版書籤提示）
+    lastUpdate: '2026-12-09',
+    version: 13, // 流水版號：每次上線 +1（owner 2026-11-16；起算＝先前 7 個 lastUpdate：10-31、11-02、11-04、11-05、11-06、11-08、11-12；v8 11-16；v11 12-02 上線 115/12/1 生效版；v12 12-02 P1 簡版書籤提示；v13 12-09 inclisiran 2.6.4.3 過渡提示）
     pages: ['drugs.html', 'drug_list.html', 'table1.html', 'table2.html', 'statin_intensity.html', 'list_262.html', 'list_263.html', 'articles.html'], // 工具資料夾內的其他頁（查可用藥物、完整藥物清單、表一／表二／強度專用頁、2.6.2／2.6.3 清單品項頁、2.6 全文頁）
     pending: [
       {
