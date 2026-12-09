@@ -8,7 +8,7 @@ export const MARK_LABEL = {
   noChapter: '用藥品項檔「給付規定章節」欄空白：依給付規定／公告列舉納入',
 };
 
-export const sourceLine = (s) => `健保署健保用藥品項（${s.fileDate} 版）＋給付規定 ${s.regulation} 版`;
+export const sourceLine = (s) => `健保署健保用藥品項（${s.fileDate} 版${s.effectiveDate ? `，以 ${s.effectiveDate} 有效品項篩選` : ''}）＋給付規定 ${s.regulation} 版`;
 
 // B1（user 2026-10-31 裁定 (a)）：支付價 0 之代碼不列入；n 由 script 計算（DRUG_LIST.zeroPriceExcluded）
 export const zeroPriceNote = (n) => `支付價為 0 之代碼（多為已由新代碼取代之舊代碼）未列入，共 ${n} 筆。`;
