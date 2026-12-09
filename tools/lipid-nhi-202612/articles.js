@@ -2,7 +2,7 @@
 // 並套用 115/12/1 修訂（健保審字第1150672925號 附件2：2.6.1／2.6.3 標題與條文沿革加「、115/12/1」；刪除品項由 drug_codes.js 反映）。
 // 表一／表二本體沿用 rule_tables.js；品項清單由 drug_codes.js 的類別帶出。只供顯示，engine.js 不引用；逐字由 ZB03 測試鎖住。
 // 2.6.4 節首新增行與 2.6.4.3 全文逐字出自 115/12/1 版條文 PDF（H＝Source_Info/lipid-nhi-202612/nhi/2.6.4._20261201.txt p.1；G＝2.6.4.3._20261201.txt p.1；
-// spec lipid-nhi-202612 UI-INC-4；ZF P10、ZB03 鎖逐字）。
+// spec lipid-nhi-202612 UI-INC-4；ZF P10、ZB03 鎖逐字）。G 的「revas-cularization」「rosu-vastatin」為 PDF 排版斷字，依公告附件2 ODT 原稿還原為完整字。
 // list：t2＝2.6.1 列舉（表二適用）；eze3m＝2.6.2 清單；cmb3m＝2.6.3 清單。table：在該條之後接著顯示的規定表。
 
 export const TOP_HEADING = '2.6.降血脂藥物  Drugs used for dyslipidemia';
@@ -68,8 +68,8 @@ export const ARTICLES = [
     paras: [
       '限使用於發生重大心血管事件之病人：',
       '1. 須經事前審查核准後使用(請詳附表二-D)，每次申請得核准使用12個月，再次申請須檢附評估報告，若血中LDL-C 較本藥物開始使用前下降程度未達30%，即屬療效不佳，則不再給付。',
-      '2. 限給付於發生重大心血管事件之後一年內且使用最大耐受劑量statin 之病人，如心肌梗塞、接受冠狀動脈或其他動脈血管再通術 (revas-cularization)、動脈硬化相關之缺血性腦中風等之動脈粥狀硬化心血管疾病之成人病人，且符合下列條件之一者：',
-      '(1)經使用高強度statin (如 rosu-vastatin 20 mg 或atorvastatin 40 mg(含)以上)或病人可耐受之最大劑量的statin 三個月(含)以上且之後再合併使用ezetimibe 10 mg 三個月(含)以上，LDL-C 仍高於100 mg/dL 者。',
+      '2. 限給付於發生重大心血管事件之後一年內且使用最大耐受劑量statin 之病人，如心肌梗塞、接受冠狀動脈或其他動脈血管再通術 (revascularization)、動脈硬化相關之缺血性腦中風等之動脈粥狀硬化心血管疾病之成人病人，且符合下列條件之一者：',
+      '(1)經使用高強度statin (如 rosuvastatin 20 mg 或atorvastatin 40 mg(含)以上)或病人可耐受之最大劑量的statin 三個月(含)以上且之後再合併使用ezetimibe 10 mg 三個月(含)以上，LDL-C 仍高於100 mg/dL 者。',
       '(2)對statin 有禁忌症或確診為對statin 不耐受之病人，經其他降血脂藥物(至少需有ezetimibe 10 mg)持續治療3個月，LDL-C 仍高於100 mg/dL 者。',
       '3. 初次使用為第0、第3個月使用1支，其後每6個月使用一支。',
       '4. 於本品治療期間不得併用其他PCSK9血脂調節劑。',
