@@ -18,7 +18,7 @@ export function renderToolList(list, tools) {
     name.className = 'name';
     name.textContent = t.name;
     name.prepend(no);
-    const labels = !external ? [] : t.type === 'hosted' ? [t.badge] : [...(t.requiresLogin ? ['需登入'] : []), '另開網站'];
+    const labels = !external ? [] : t.type === 'hosted' ? [t.badge] : [...(t.requiresLogin ? ['需登入'] : []), '另開網站', ...(t.badge ? [t.badge] : [])];
     for (const label of labels) {
       const b = document.createElement('span');
       b.className = 'badge';

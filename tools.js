@@ -1,6 +1,6 @@
 // 工具登錄表：每個工具一列，依此順序顯示於目錄頁。
 // 站內工具：path 為相對 website/ 的資料夾（用相對路徑，Pages 有子路徑前綴）。
-// 外部工具（type: 'external'）：只登錄 url（https 絕對網址、不帶參數），程式在各自 project；另開分頁。
+// 外部工具（type: 'external'）：只登錄 url（https 絕對網址、不帶參數），程式在各自 project；另開分頁。可選 badge：接在「另開網站」後的額外提示。
 // 託管工具（type: 'hosted'）：程式在本 repo website/<path>，但部署在他站（Vercel）；目錄頁連 url（另開分頁、標 badge），
 //   sync 不複製該資料夾、改在 B 產生轉址頁。regulation／officialUrl／lastUpdate 照站內工具登錄（託管頁讀本表渲染頁尾）。
 // newTab：站內工具在目錄頁另開新分頁（true 時工具頁 renderHeader 傳 closeOnHome，「返回主頁」關閉分頁）。
@@ -73,5 +73,15 @@ export const TOOLS = [
     status: '上線',
     lastUpdate: '2026-11-16',
     version: 6, // 流水版號：每次上線 +1（owner 2026-11-16；起算＝先前 5 個 lastUpdate）；與 api RULES_VERSION 一致（測試擋）
+  },
+  {
+    no: 5,
+    id: 'previsit-inbox-047',
+    type: 'external',
+    name: '候診前病人收件匣（醫師端）',
+    description: '病人看診前用手機上傳文字、圖片或 PDF；醫師端瀏覽、搜尋、下載，並看 AI 整理的摘要與可貼回病歷的 S/O。上傳資料存放於雲端服務（Cloudflare）；AI 解讀、Notion 存檔與 Telegram 通知由另一支程式處理。',
+    url: 'https://047-doctor.wcchengmd.workers.dev/', // Cloudflare Access 保護，根路徑未登入即轉登入頁
+    requiresLogin: true,
+    badge: '資料上傳雲端服務', // 外部卡片可選：接在「另開網站」之後的額外 badge（owner 2026-12-09）
   },
 ];
