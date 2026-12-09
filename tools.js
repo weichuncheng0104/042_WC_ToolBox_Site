@@ -23,7 +23,7 @@ export const TOOLS = [
     name: '健保降血脂藥物評估工具',
     description: '依健保藥品給付規定 2.6.1–2.6.4（含 2.6.4.3 Inclisiran），評估降血脂藥物給付與 LDL-C 治療目標。',
     path: 'tools/lipid-nhi-202612/',
-    regulation: '健保藥品給付規定 2.6.1–2.6.4，115/12/1 生效（依 115/10/22 版完整給付規定、115/12/1 修訂（健保審字第1150672925號）及 2.6.4.3 Inclisiran 條文（115/12/1；公告字號待補））',
+    regulation: '健保藥品給付規定 2.6.1–2.6.4，115/12/1 生效（依 115/10/22 版完整給付規定、115/12/1 修訂（健保審字第1150672925號）及 2.6.4.3 Inclisiran 條文（115/12/1；健保審字第1150058558號））',
     officialUrl: OFFICIAL_URL,
     // 頁尾加 115/12/1 條文原文（spec lipid-nhi-202612 UI-INC-5；Source_Info/lipid-nhi-202612/nhi/SOURCES.md G、H）
     officialLinks: [
@@ -33,7 +33,7 @@ export const TOOLS = [
     status: '上線', // 首頁不渲染狀態標籤
     newTab: true, // 目錄頁另開新分頁；工具頁「返回主頁」關閉本分頁（沿用卡片 1，owner 2026-11-26，S33）
     lastUpdate: '2026-12-09',
-    version: 1, // 流水版號：每次上線 +1；卡片 6 取代卡片 1（lipid-nhi-202609 v14），自 v1 起算
+    version: 2, // 流水版號：每次上線 +1；卡片 6 取代卡片 1（lipid-nhi-202609 v14），自 v1 起算；v2 補 2.6.4.3 公告字號
     pages: ['drugs.html', 'drug_list.html', 'table1.html', 'table2.html', 'statin_intensity.html', 'list_262.html', 'list_263.html', 'articles.html'], // 工具資料夾內的其他頁（沿用卡片 1）
     pending: [
       {
