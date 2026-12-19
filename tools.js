@@ -90,8 +90,8 @@ export const TOOLS = [
     regulation: 'USMSTF 2020（Gupta S, et al. Am J Gastroenterol 2020;115:415-434）定義；不輸出追蹤間隔',
     officialUrl: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7393611/',
     status: '上線',
-    lastUpdate: '2026-12-18',
-    version: 18, // 流水版號：每次上線 +1（owner 2026-11-16；起算＝先前 5 個 lastUpdate）；與 api RULES_VERSION 一致（測試擋）；v15 已退回、不再用；v17 號碼作廢（三階重寫已凍結，parser_ledger C4-L19）
+    lastUpdate: '2026-12-19',
+    version: 19, // 流水版號：每次上線 +1（owner 2026-11-16；起算＝先前 5 個 lastUpdate）；與 api RULES_VERSION 一致（測試擋）；v15 已退回、不再用；v17 號碼作廢（三階重寫已凍結，parser_ledger C4-L19）
   },
   {
     no: 5,
