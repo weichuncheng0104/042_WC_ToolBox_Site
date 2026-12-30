@@ -32,8 +32,8 @@ export const TOOLS = [
     ],
     status: '上線', // 首頁不渲染狀態標籤
     newTab: true, // 目錄頁另開新分頁；工具頁「返回主頁」關閉本分頁（沿用卡片 1，owner 2026-11-26，S33）
-    lastUpdate: '2026-12-09',
-    version: 3, // 流水版號：每次上線 +1；卡片 6 取代卡片 1（lipid-nhi-202609 v14），自 v1 起算；v2 補 2.6.4.3 公告字號；v3 條文頁還原 2.6.4.3 排版斷字
+    lastUpdate: '2026-12-31',
+    version: 4, // 流水版號：每次上線 +1；卡片 6 取代卡片 1（lipid-nhi-202609 v14），自 v1 起算；v2 補 2.6.4.3 公告字號；v3 條文頁還原 2.6.4.3 排版斷字；v4 用藥品項 2026-12-28 版（品項零差異）
     pages: ['drugs.html', 'drug_list.html', 'table1.html', 'table2.html', 'statin_intensity.html', 'list_262.html', 'list_263.html', 'articles.html'], // 工具資料夾內的其他頁（沿用卡片 1）
     pending: [
       {

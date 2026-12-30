@@ -1,9 +1,9 @@
-// 由 script/extract_drug_list.js --write 自健保署用藥品項 CSV（drug_items_20261128.csv）產生；勿手改（核對 script 會 fail）。
+// 由 script/extract_drug_list.js --write 自健保署用藥品項 CSV（drug_items_20261228.csv）產生；勿手改（核對 script 會 fail）。
 // 篩選與分類：spec/lipid-nhi-202609/drug_list.md。table：1＝表一、2＝表二（2.6.1 總則列舉）；
 // marks：t2／eze3m／cmb3m／ann1＝給付規定／公告列舉（drug_codes.js），pcsk9＝章節 2.6.4，noChapter＝CSV 章節欄空白、依列舉納入。
 // price＝CSV「支付價」（只收 > 0）；zeroPriceExcluded＝有效、原本會列入但支付價 0 而未列入的代碼數。
 export const DRUG_LIST = {
-  source: {"dataset":"健保署 健保用藥品項查詢項目檔","resource":"A21030000I-E41001-001","url":"https://info.nhi.gov.tw/api/iode0000s01/Dataset?rId=A21030000I-E41001-001","fileDate":"2026-11-28","effectiveDate":"2026-12-09","regulation":"115/12/1"},
+  source: {"dataset":"健保署 健保用藥品項查詢項目檔","resource":"A21030000I-E41001-001","url":"https://info.nhi.gov.tw/api/iode0000s01/Dataset?rId=A21030000I-E41001-001","fileDate":"2026-12-28","effectiveDate":"2026-12-31","regulation":"115/12/1"},
   zeroPriceExcluded: 217,
   items: [
   {"code":"KC01038209","en":"Praluent solution for injection 150mg/ml","zh":"保脂通注射劑150毫克/毫升","ingredient":"ALIROCUMAB 150 MG/ML","generic":"alirocumab","spec":"1 ML 注射劑","atc":"C10AX14","chapter":"2.6.4、2.6.4.1、2.6.4.2","table":1,"marks":["pcsk9"],"price":"4449.00"},
@@ -207,5 +207,5 @@ export const DRUG_LIST = {
   unclassified: [
 
   ],
-  crossCheck: {"listedNotValid":[{"code":"AC57176100","category":"ann1","reason":"支付價 0（1151201–9991231）"}],"chapterBlank":["BC28884100（ann1）","AC59887100（t2）","AC60836100（t2）","BC24392100（t2）","BC24391100（t2）","BC26169100（t2）","AC57216100（ann1）"],"chapterVsList":[],"atcMismatch":[]},
+  crossCheck: {"listedNotValid":[{"code":"AC57176100","category":"ann1","reason":"支付價 0（1151201–9991231）"}],"chapterBlank":["BC28884100（ann1）","BC24391100（t2）","AC59887100（t2）","AC60836100（t2）","BC24392100（t2）","BC26169100（t2）","AC57216100（ann1）"],"chapterVsList":[],"atcMismatch":[]},
 };
