@@ -2,4 +2,4 @@
 
 由 042_WC_ToolBox 產生，勿手改。
 
-GitHub Pages：main / root。網址：https://weichuncheng0104.github.io/042_WC_ToolBox_Site/
+GitHub Pages：main / root。網址：https://toolbox.weichuncheng.com/

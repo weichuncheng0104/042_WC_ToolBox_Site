@@ -82,7 +82,7 @@ export const TOOLS = [
     no: 4,
     id: 'endoscopy-report-202003',
     type: 'hosted',
-    url: 'https://042-wc-toolbox.vercel.app/tools/endoscopy-report-202003/',
+    url: 'https://card4.weichuncheng.com/tools/endoscopy-report-202003/',
     badge: '另開網站・伺服器計算、不儲存',
     name: '內視鏡與病理報告判讀',
     description: '貼上胃鏡、大腸鏡與病理報告：大腸鏡依 USMSTF 2020 定義分類，胃鏡診斷配上病理原文並標示關鍵字（研究輔助）。',
