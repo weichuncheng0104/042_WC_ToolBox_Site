@@ -66,7 +66,7 @@ export const TOOLS = [
     type: 'external',
     name: 'HBV 治療資格輔助評估',
     description: '慢性 B 型肝炎治療資格輔助評估：健保給付合規與國際指引建議雙軸判定',
-    url: 'https://024-hbv-treatment.vercel.app/login',
+    url: 'https://hbv.weichuncheng.com/login',
     requiresLogin: true,
   },
   {
@@ -75,7 +75,7 @@ export const TOOLS = [
     type: 'external',
     name: '健保卡資訊解析',
     description: '健保醫療資訊雲端查詢系統擷取檔的解析與原文對照複核工具',
-    url: 'https://032-nhi-card-info-agent.vercel.app/login',
+    url: 'https://nhi-card.weichuncheng.com/login',
     requiresLogin: true,
   },
   {
@@ -99,7 +99,7 @@ export const TOOLS = [
     type: 'external',
     name: '候診前病人收件匣（醫師端）',
     description: '病人看診前用手機上傳文字、圖片或 PDF；醫師端瀏覽、搜尋、下載，並看 AI 整理的摘要與可貼回病歷的 S/O。上傳資料存放於雲端服務（Cloudflare）；AI 解讀、Notion 存檔與 Telegram 通知由另一支程式處理。',
-    url: 'https://047-doctor.wcchengmd.workers.dev/', // Cloudflare Access 保護，根路徑未登入即轉登入頁
+    url: 'https://previsit-doctor.weichuncheng.com/', // Cloudflare Access 保護，根路徑未登入即轉登入頁
     requiresLogin: true,
     badge: '資料上傳雲端服務', // 外部卡片可選：接在「另開網站」之後的額外 badge（owner 2026-12-09）
   },
